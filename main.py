@@ -228,6 +228,29 @@ def _find_icon():
     return None
 
 
+def _set_app_user_model_id() -> None:
+    pass
+
+
+
+
+
+
+
+
+
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+            "Rizpaq.App"
+        )
+    except Exception:
+        pass
+
+
 def _has_console() -> bool:
     pass
 
@@ -327,6 +350,8 @@ def main():
                                                                           
         _report_fatal(traceback.format_exc())
         sys.exit(1)
+
+    _set_app_user_model_id()
 
     app = QApplication(sys.argv)
                                                                          
@@ -458,6 +483,14 @@ def main():
                                                                
                                                                      
         window = MainWindow()
+                                                                          
+                                                                        
+                                                                   
+        if icon_path:
+            try:
+                window.setWindowIcon(QIcon(icon_path))
+            except Exception:
+                pass
         window.show()
 
         from PySide6.QtCore import QTimer
