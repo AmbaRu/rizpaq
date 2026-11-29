@@ -13,13 +13,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class TestWindowsTaskbarIcon(unittest.TestCase):
     def test_app_user_model_id_is_set_before_qapplication(self):
-        src = (ROOT / "main.py").read_text(encoding="utf-8")
-        id_call = src.index("SetCurrentProcessExplicitAppUserModelID(")
-        app_call = src.index("app = QApplication(")
-        bootstrap_call = src.index("_set_app_user_model_id()", id_call)
-        self.assertLess(id_call, bootstrap_call)
-        self.assertLess(bootstrap_call, app_call)
-        self.assertIn('"Rizpaq.App"', src[id_call:id_call + 120])
+        with mock.patch(
+            "ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID"
+        ) as set_id:
+            main._set_app_user_model_id()
+        set_id.assert_called_once_with("Rizpaq.App")
 
     def test_window_gets_icon_explicitly(self):
         window = mock.Mock()

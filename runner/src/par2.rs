@@ -813,12 +813,19 @@ pub fn protect_multipart(
     block_size: Option<i64>,
     recursion: bool,
 ) -> (bool, String) {
+    let files = archive_files(dest);
+    if files.is_empty() {
+        return (
+            false,
+            "\n[par2] файлы архива не найдены, наборы не созданы\n".to_string(),
+        );
+    }
     let mut lines = Vec::new();
     let mut ok = true;
     let mut created = 0;
     let mut refreshed = 0;
     let mut skipped = 0;
-    for file in archive_files(dest) {
+    for file in files {
         let name = Path::new(&file)
             .file_name()
             .and_then(|s| s.to_str())
@@ -1216,5 +1223,20 @@ mod tests {
         assert!(contains_dash_word("target-   damaged", "damaged"));
         assert!(!contains_dash_word("undamaged things", "damaged"));
         assert!(contains_dash_word("target - missing", "missing"));
+    }
+
+    #[test]
+    fn protect_without_files_is_not_silent_success() {
+        let (ok, note) = protect_multipart(
+            "unused.exe",
+            "C:/definitely_missing/absent_????.zpaq",
+            5,
+            None,
+            None,
+            None,
+            false,
+        );
+        assert!(!ok);
+        assert!(note.contains("не найдены"), "{}", note);
     }
 }

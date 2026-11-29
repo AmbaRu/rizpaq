@@ -70,6 +70,17 @@ def archive_files(path: str) -> List[str]:
     return [p] if os.path.isfile(p) else []
 
 
+def total_size(path: str) -> int:
+    pass
+    total = 0
+    for file in archive_files(path):
+        try:
+            total += os.path.getsize(file)
+        except OSError:
+            pass
+    return total
+
+
 def set_is_ready(file: str) -> bool:
     pass
     main = par2_ops.par2_main_name(file)
@@ -138,12 +149,27 @@ def protect(
 
 
 
+
+
+    files = archive_files(archive_path)
+    if not files:
+        return {
+            "ok": False,
+            "state": par2_ops.STATE_MISSING,
+            "created": 0,
+            "refreshed": 0,
+            "skipped": 0,
+            "failed": 1,
+            "sets": [],
+            "log": "[par2] файлы архива не найдены, наборы не созданы\n",
+        }
     opts = dict(options or {})
     redundancy = _int_option(opts, "redundancy")
     if redundancy is None:
         redundancy = 5
     summary = {
         "ok": True,
+        "state": par2_ops.STATE_OK,
         "created": 0,
         "refreshed": 0,
         "skipped": 0,
@@ -194,11 +220,13 @@ def protect(
             tail = (res.log or "").strip().splitlines()
             reason = tail[-1] if tail else res.state
             lines.append(f"[par2] {label}: ОШИБКА — {reason[:200]}")
+    if not summary["ok"]:
+        summary["state"] = par2_ops.STATE_FAILED
     summary["log"] = "\n".join(lines) + ("\n" if lines else "")
     return summary
 
 
-def verify(bin_path: str, archive_path: str) -> dict:
+def verify(bin_path: str, archive_path: str, register=None) -> dict:
     pass
 
 
@@ -232,7 +260,7 @@ def verify(bin_path: str, archive_path: str) -> dict:
             state = par2_ops.STATE_MISSING
             detail = "набор не создан"
         else:
-            res = par2_ops.verify_parset(bin_path, set_index)
+            res = par2_ops.verify_parset(bin_path, set_index, register=register)
             state = res.state
             detail = "\n".join(
                 ln for ln in (res.log or "").splitlines() if ln.strip()

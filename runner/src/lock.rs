@@ -1,4 +1,5 @@
 
+use crate::cmdline;
 use std::path::{Path, PathBuf};
 
 pub const DEFAULT_TIMEOUT_S: f64 = 2.0;
@@ -32,6 +33,13 @@ fn fail_error(lock_path: &Path, err: &str) -> LockError {
 pub fn lock_path_for(container_path: &Path) -> PathBuf {
     let mut s = container_path.to_string_lossy().into_owned();
     s.push_str(LOCK_SUFFIX);
+    PathBuf::from(s)
+}
+
+pub fn archive_lock_path(dest: &str) -> PathBuf {
+    let base = cmdline::multipart_base(dest);
+    let mut s = base;
+    s.push_str(".rizpaq-lock");
     PathBuf::from(s)
 }
 

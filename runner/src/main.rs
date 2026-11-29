@@ -497,11 +497,32 @@ fn run(rest: &[String]) -> i32 {
             cmd = Some(cmdline::build_create_cmd(&zpaq, &settings, &srcs, &dest, password));
         }
 
+        let mut _archive_guard = None;
+        let mut archive_busy = false;
+        if action == ACTION_BACKUP && (is_backup_run || dest.contains('?')) {
+            match rizpaq_task::lock::acquire(
+                &rizpaq_task::lock::archive_lock_path(&dest),
+                rizpaq_task::lock::DEFAULT_TIMEOUT_S,
+            ) {
+                Ok(guard) => _archive_guard = Some(guard),
+                Err(e) => {
+                    archive_busy = true;
+                    rc = 2;
+                    log_out = format!("[rizpaq] archive is busy: {}\n", e.message);
+                    ok = false;
+                }
+            }
+        }
+
         if let Some(c) = cmd.as_deref() {
-            let (r, l) = engine::run_engine(c);
-            rc = r;
-            log_out = l;
-            ok = engine_success(rc, &action);
+            if archive_busy {
+                ok = false;
+            } else {
+                let (r, l) = engine::run_engine(c);
+                rc = r;
+                log_out = l;
+                ok = engine_success(rc, &action);
+            }
         }
 
         if let Some(d) = tmp_dir {

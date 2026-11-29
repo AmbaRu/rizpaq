@@ -98,6 +98,41 @@ class TestPlan(_Case):
         self.assertFalse(svc["arc_00000001.zpaq"])
 
 
+class TestNoFiles(_Case):
+    def test_missing_archive_is_not_silent_success(self):
+        res = mp.protect(
+            par2_ops.find_par2() or "par2.exe",
+            str(self.dir / "absent_????.zpaq"),
+            {"redundancy": 5},
+        )
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["state"], par2_ops.STATE_MISSING)
+        self.assertIn("не найдены", res["log"])
+
+    def test_total_size_sums_real_volumes(self):
+        self.assertEqual(mp.total_size(str(self.mask)), 16)
+
+
+class TestGuiWorkers(_Case):
+    def test_verify_volumes_worker_can_be_cancelled(self):
+        from unittest import mock
+
+        from workers.par2_worker import Par2VerifyVolumesWorker
+
+        worker = Par2VerifyVolumesWorker("par2.exe", str(self.mask))
+        dlg = mock.Mock()
+        dlg.cancelRequested.connect(worker.cancel_request)
+        worker.cancel_request()
+        self.assertTrue(worker._cancel)
+
+    def test_volumes_worker_exposes_progress_signals(self):
+        from workers.par2_worker import Par2VolumesWorker
+
+        worker = Par2VolumesWorker("par2.exe", str(self.mask))
+        self.assertTrue(hasattr(worker, "percent"))
+        self.assertTrue(hasattr(worker, "progress"))
+
+
 class TestHeadlessPar2(_Case):
     def test_headless_uses_per_volume_protection(self):
         from unittest import mock

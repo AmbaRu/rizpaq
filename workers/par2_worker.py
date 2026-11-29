@@ -435,6 +435,8 @@ class Par2VolumesWorker(QThread):
 
     done = Signal(dict)
     line_received = Signal(str)
+    percent = Signal(int)
+    progress = Signal(dict)
 
     def __init__(self, bin_path: str, archive_path: str,
                  options: dict = None, parent=None):
@@ -478,6 +480,7 @@ class Par2VolumesWorker(QThread):
         try:
             from core import multipart_par2
 
+            self.percent.emit(0)
             res = multipart_par2.protect(
                 self._bin_path,
                 self._archive_path,
@@ -486,6 +489,13 @@ class Par2VolumesWorker(QThread):
                 register=self._register_proc,
             )
             result.update(res)
+            self.progress.emit({
+                "phase": "done",
+                "size": res.get("created", 0) + res.get("refreshed", 0),
+                "blocks": res.get("skipped", 0),
+                "redundancy": (self._options or {}).get("redundancy"),
+            })
+            self.percent.emit(100)
             result["state"] = (
                 par2_ops.STATE_OK if res["ok"] else par2_ops.STATE_FAILED
             )
@@ -504,6 +514,25 @@ class Par2VerifyVolumesWorker(QThread):
         super().__init__(parent)
         self._bin_path = str(bin_path)
         self._archive_path = str(archive_path)
+        self._cancel = False
+        self._proc = None
+
+    def cancel_request(self):
+        self._cancel = True
+        proc = self._proc
+        if proc is not None:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+
+    def _register_proc(self, proc):
+        self._proc = proc
+        if self._cancel:
+            try:
+                proc.kill()
+            except Exception:
+                pass
 
     def run(self):
         result = {
@@ -517,8 +546,13 @@ class Par2VerifyVolumesWorker(QThread):
         try:
             from core import multipart_par2
 
-            res = multipart_par2.verify(self._bin_path, self._archive_path)
+            res = multipart_par2.verify(
+                self._bin_path, self._archive_path, register=self._register_proc
+            )
             result.update(res)
+            result["cancelled"] = self._cancel
+            if self._cancel:
+                result["ok"] = False
         except Exception as exc:
             result["log"] = f"{type(exc).__name__}: {exc}"
         self.done.emit(result)

@@ -465,10 +465,12 @@ class Par2ActionsMixin:
         if dialog is None:
             return
         try:
+            from core import multipart_par2
+
             dialog.hide_info_fields(keep=("size", "speed", "elapsed", "eta"))
             dialog.show_par2_fields(True)
             dialog.update_info({
-                "bytes_total": os.path.getsize(archive_path),
+                "bytes_total": multipart_par2.total_size(archive_path),
                 "redundancy": int(options.get("redundancy") or 0) or None,
             })
         except Exception:
@@ -561,9 +563,15 @@ class Par2ActionsMixin:
                                                                      
                                                                      
                 try:
+                    if multipart:
+                        from core import multipart_par2
+
+                        total_size = multipart_par2.total_size(archive_path)
+                    else:
+                        total_size = os.path.getsize(archive_path)
                     dialog.begin_par2_stage(
                         Path(archive_path).name,
-                        size=os.path.getsize(archive_path),
+                        size=total_size,
                         redundancy=options.get("redundancy"),
                     )
                     self._wire_par2_live(

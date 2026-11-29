@@ -87,6 +87,7 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 
@@ -1534,12 +1535,26 @@ def _headless_task(rest: list) -> int:
         mail_on = False
         if not skip_run and not par2_mode:
             if cmd is not None:
+                                                                       
+                                                              
+                write_lock = nullcontext()
+                if action == ACTION_BACKUP and (
+                    "?" in str(dest) or is_backup_set(dest)
+                ):
+                    from core.archive_lock import archive_lock
+
+                    write_lock = archive_lock(dest)
                 if mail_args:
                                                                      
                                                    
                     cmd.extend(mail_args)
                     mail_on = True
-                rc, log = run_zpaq(cmd)
+                try:
+                    with write_lock:
+                        rc, log = run_zpaq(cmd)
+                except ContainerLockBusy:
+                    rc, log = 2, "[rizpaq] archive is busy, another job is writing it\n"
+                    ok = False
                                                                       
                                                                      
                                                                     
