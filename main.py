@@ -228,6 +228,24 @@ def _find_icon():
     return None
 
 
+def _apply_window_icon(window, icon_path) -> None:
+    pass
+
+
+
+
+
+
+    if not icon_path or not os.path.isfile(icon_path):
+        return
+    try:
+        from PySide6.QtGui import QIcon
+
+        window.setWindowIcon(QIcon(icon_path))
+    except Exception:
+        pass
+
+
 def _set_app_user_model_id() -> None:
     pass
 
@@ -486,11 +504,7 @@ def main():
                                                                           
                                                                         
                                                                    
-        if icon_path:
-            try:
-                window.setWindowIcon(QIcon(icon_path))
-            except Exception:
-                pass
+        _apply_window_icon(window, icon_path)
         window.show()
 
         from PySide6.QtCore import QTimer
