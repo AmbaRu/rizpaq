@@ -353,6 +353,10 @@ instant, and nothing you were doing is lost.
   asks for confirmation first. The familiar single-folder version
   extraction is still there.
 
+### What's new in 3.2.2
+- PAR2 never reports success when a multipart archive has no files to protect; manual PAR2 verification of a backup set now works and can be cancelled.
+- Multipart backups are serialized with a shared per-archive lock (no `-open` needed), and PAR2 progress is shown for per-volume sets.
+
 ### What's new in 3.2.1
 - PAR2 now covers multi-volume archives: one set per volume and per backup service index. Unchanged volumes are skipped; changed indexes are protected again. Works in the GUI, in scheduled jobs and in the Rust runner.
 
@@ -962,6 +966,10 @@ ZPAQ**. Один клик: старый RAR, набитый дублями, пр
   все версии в пронумерованных папках 0001, 0002, … . Данные идут через
   временную папку, а распаковка в непустую папку сначала спрашивает
   подтверждение. Привычное извлечение версии одной папки осталось на месте.
+
+### Что нового в 3.2.2
+- PAR2 больше не сообщает об успехе, когда у многотомника нет файлов для защиты; ручная проверка PAR2 backup-набора работает и поддерживает отмену.
+- Многотомные бэкапы сериализуются общим замком по архиву (без `-open`), а прогресс PAR2 по томам показывается в окне.
 
 ### Что нового в 3.2.1
 - PAR2 теперь защищает многотомные архивы: отдельный набор на каждый том и на служебные индексы backup-набора. Не изменившиеся тома пропускаются, изменившиеся индексы защищаются заново. Работает в GUI, в заданиях и в Rust-раннере.
