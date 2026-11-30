@@ -353,6 +353,9 @@ instant, and nothing you were doing is lost.
   asks for confirmation first. The familiar single-folder version
   extraction is still there.
 
+### What's new in 3.2.3
+- The create dialog now excludes Office lock files by default with the `*~$*` mask, so `~$...` documents do not end up in the archive.
+
 ### What's new in 3.2.2
 - PAR2 never reports success when a multipart archive has no files to protect; manual PAR2 verification of a backup set now works and can be cancelled.
 - Multipart backups are serialized with a shared per-archive lock (no `-open` needed), and PAR2 progress is shown for per-volume sets.
@@ -966,6 +969,9 @@ ZPAQ**. Один клик: старый RAR, набитый дублями, пр
   все версии в пронумерованных папках 0001, 0002, … . Данные идут через
   временную папку, а распаковка в непустую папку сначала спрашивает
   подтверждение. Привычное извлечение версии одной папки осталось на месте.
+
+### Что нового в 3.2.3
+- Диалог создания по умолчанию исключает блокирующие файлы Office маской `*~$*`, поэтому `~$...` не попадают в архив.
 
 ### Что нового в 3.2.2
 - PAR2 больше не сообщает об успехе, когда у многотомника нет файлов для защиты; ручная проверка PAR2 backup-набора работает и поддерживает отмену.
