@@ -1020,6 +1020,8 @@
     "tip.create_mode_no_sfx": "SFX nie jest dostępny dla zestawu backup: silnik kończy się błędem po zapisaniu części.",
     "retention.backup": "Retencja wersji nie jest obsługiwana dla zestawu backup: repack zapisuje jeden plik i nie może zastąpić części i indeksu zestawu. Najpierw scal zestaw poleceniem m.",
     "consolidate.backup_name": "Nazwa wyjściowa musi różnić się od nazwy bazowej zestawu backup: silnik używa jej do znalezienia części i indeksu zestawu.",
-    "tip.create_mode_par2_volumes": "PAR2 chroni każdy tom zestawu osobno, także pliki indeksowe. Zmienione indeksy są chronione ponownie."
+    "tip.create_mode_par2_volumes": "PAR2 chroni każdy tom zestawu osobno, także pliki indeksowe. Zmienione indeksy są chronione ponownie.",
+    "create.opt_office_temp": "Wyklucz pliki tymczasowe Office",
+    "tip.office_temp": "Pliki blokady Office (~$...) powstają, gdy dokument jest otwarty. Są wykluczane maską *~$*; sam dokument trafia do archiwum."
   }
 }

@@ -1020,6 +1020,8 @@
     "tip.create_mode_no_sfx": "SFX is not available for a backup set: the engine fails after writing a part.",
     "retention.backup": "Version retention is not supported for a backup set: repack writes a single file and cannot replace the set's parts and index. Merge the set with m first.",
     "consolidate.backup_name": "The output must differ from the backup set's base name: the engine uses it to find the set's parts and index.",
-    "tip.create_mode_par2_volumes": "PAR2 protects every volume of the set separately, including the service indexes. Changed indexes are protected again."
+    "tip.create_mode_par2_volumes": "PAR2 protects every volume of the set separately, including the service indexes. Changed indexes are protected again.",
+    "create.opt_office_temp": "Exclude Office temp files",
+    "tip.office_temp": "Office lock files (~$...) appear while a document is open. They are excluded with the *~$* mask; the document itself is still archived."
   }
 }

@@ -1020,6 +1020,8 @@
     "tip.create_mode_no_sfx": "SFX n'est pas disponible pour un ensemble backup : le moteur échoue après l'écriture d'une partie.",
     "retention.backup": "La rétention de versions n'est pas prise en charge pour un ensemble backup : repack écrit un seul fichier et ne peut pas remplacer les parties et l'index de l'ensemble. Fusionnez d'abord l'ensemble avec m.",
     "consolidate.backup_name": "Le nom de sortie doit différer du nom de base de l'ensemble backup : le moteur s'en sert pour trouver les parties et l'index.",
-    "tip.create_mode_par2_volumes": "PAR2 protège chaque volume de l'ensemble séparément, y compris les fichiers d'index. Les index modifiés sont protégés à nouveau."
+    "tip.create_mode_par2_volumes": "PAR2 protège chaque volume de l'ensemble séparément, y compris les fichiers d'index. Les index modifiés sont protégés à nouveau.",
+    "create.opt_office_temp": "Exclure les fichiers temporaires Office",
+    "tip.office_temp": "Les fichiers de verrouillage Office (~$...) apparaissent lorsque le document est ouvert. Ils sont exclus par le masque *~$* ; le document lui-même est archivé."
   }
 }

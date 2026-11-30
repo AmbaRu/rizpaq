@@ -121,6 +121,26 @@ def _split_masks(text: str) -> list:
     return [p.strip() for p in text.replace(",", ";").split(";") if p.strip()]
 
 
+                                                                            
+                                                                        
+OFFICE_TEMP_MASK = "*~$*"
+
+
+def with_office_temp_masks(masks, enabled: bool = True) -> list:
+    pass
+    items = [m for m in (masks or []) if m != OFFICE_TEMP_MASK]
+    if enabled:
+        items.insert(0, OFFICE_TEMP_MASK)
+    return items
+
+
+def split_office_temp_masks(masks):
+    pass
+    items = list(masks or [])
+    enabled = OFFICE_TEMP_MASK in items
+    return [m for m in items if m != OFFICE_TEMP_MASK], enabled
+
+
 def _source_size(path: str) -> int:
     p = Path(path)
     try:
@@ -432,6 +452,10 @@ class ArchiveCreateDialog(QDialog):
         self._not_edit.setPlaceholderText("*.tmp; *.bak; Thumbs.db")
         self._not_edit.setToolTip(tr("tip.not_masks"))
         gl.addRow(tr("create.not"), self._not_edit)
+        self._opt_office_temp = QCheckBox(tr("create.opt_office_temp"))
+        self._opt_office_temp.setChecked(True)
+        self._opt_office_temp.setToolTip(tr("tip.office_temp"))
+        gl.addRow("", self._opt_office_temp)
         vr = QHBoxLayout()
         vr.addWidget(QLabel(tr("create.verify_mode")))
         self._verify_combo = QComboBox()
@@ -1017,7 +1041,10 @@ class ArchiveCreateDialog(QDialog):
         hk = self._hash_combo.currentData() or ""
         comment = self._comment_edit.text().strip()
         only = _split_masks(self._only_edit.text())
-        not_ = _split_masks(self._not_edit.text())
+        not_ = with_office_temp_masks(
+            _split_masks(self._not_edit.text()),
+            self._opt_office_temp.isChecked(),
+        )
         verify = self._verify_combo.currentData() or ""
         copy = self._copy_edit.text().strip() if self._opt_copy.isChecked() else ""
                                                                        
@@ -1135,7 +1162,13 @@ class ArchiveCreateDialog(QDialog):
                 break
         self._comment_edit.setText(s.get("comment", ""))
         self._only_edit.setText("; ".join(s.get("only_masks", [])))
-        self._not_edit.setText("; ".join(s.get("not_masks", [])))
+        if s:
+            not_masks, office = split_office_temp_masks(s.get("not_masks", []))
+            self._opt_office_temp.setChecked(office)
+        else:
+            not_masks = []
+            self._opt_office_temp.setChecked(True)
+        self._not_edit.setText("; ".join(not_masks))
         v = s.get("verify", "")
         for i in range(self._verify_combo.count()):
             if self._verify_combo.itemData(i) == v:
