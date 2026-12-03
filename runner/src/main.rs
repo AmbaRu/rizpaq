@@ -2,7 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use rizpaq_task::{
-    cfg, cmdline, copy, engine, errlog, index, log, mail, naming, notify, par2, pwstore, restore, retention, tasks, util,
+    cfg, cmdline, copy, engine, errlog, index, log, mail, naming, notify, par2, pwstore, restore, retention, tasks, util, vss,
 };
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -470,31 +470,43 @@ fn run(rest: &[String]) -> i32 {
             ok = crop_ok;
             cmd = None;
         } else {
-            if tasks::py_truthy(settings.get("chunk"))
-                && !is_backup_run
-                && !dest.contains('?')
-            {
-                let p = Path::new(&dest);
-                let stem = p
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or("")
-                    .to_string();
-                let suffix = match p.extension() {
-                    Some(e) if !e.is_empty() => format!(".{}", e.to_string_lossy()),
-                    _ => ".zpaq".to_string(),
-                };
-                let joined = match p.parent() {
-                    Some(parent)
-                        if !parent.as_os_str().is_empty() && parent != Path::new(".") =>
-                    {
-                        parent.join(format!("{}_????{}", stem, suffix))
-                    }
-                    _ => PathBuf::from(format!("{}_????{}", stem, suffix)),
-                };
-                dest = joined.to_string_lossy().into_owned();
+            let vss_error = if tasks::py_truthy(settings.get("vss")) {
+                vss::precheck(&srcs)
+            } else {
+                None
+            };
+            if let Some(text) = vss_error {
+                rc = 2;
+                log_out = format!("{}\n", text);
+                ok = false;
+                cmd = None;
+            } else {
+                if tasks::py_truthy(settings.get("chunk"))
+                    && !is_backup_run
+                    && !dest.contains('?')
+                {
+                    let p = Path::new(&dest);
+                    let stem = p
+                        .file_stem()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("")
+                        .to_string();
+                    let suffix = match p.extension() {
+                        Some(e) if !e.is_empty() => format!(".{}", e.to_string_lossy()),
+                        _ => ".zpaq".to_string(),
+                    };
+                    let joined = match p.parent() {
+                        Some(parent)
+                            if !parent.as_os_str().is_empty() && parent != Path::new(".") =>
+                        {
+                            parent.join(format!("{}_????{}", stem, suffix))
+                        }
+                        _ => PathBuf::from(format!("{}_????{}", stem, suffix)),
+                    };
+                    dest = joined.to_string_lossy().into_owned();
+                }
+                cmd = Some(cmdline::build_create_cmd(&zpaq, &settings, &srcs, &dest, password));
             }
-            cmd = Some(cmdline::build_create_cmd(&zpaq, &settings, &srcs, &dest, password));
         }
 
         let mut _archive_guard = None;

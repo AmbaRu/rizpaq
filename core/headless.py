@@ -95,6 +95,7 @@ from pathlib import Path
               
 from core.password_store import get_password, set_password
 from core.copy_ops import copy_archive
+from core import vss as vss_ops
 from core.incomplete_archive import (
     incomplete_archive_action,
     incomplete_repair_plan,
@@ -704,6 +705,28 @@ def _headless_create(sources: list) -> int:
     srcs = settings.get("sources") or sources
     if not srcs:
         return 0
+
+                                                                   
+                                                                    
+                               
+    if settings.get("vss"):
+        code, bad = vss_ops.source_problem(srcs)
+        if code:
+            QMessageBox.warning(
+                None,
+                tr("create.vss_title"),
+                tr(vss_ops.problem_locale_key(code), path=bad or "—"),
+            )
+            return 2
+        if not vss_ops.is_admin():
+            answer = QMessageBox.question(
+                None,
+                tr("create.vss_title"),
+                tr("create.vss_admin_required"),
+                YES_NO_BUTTONS,
+            )
+            if answer != YES_BUTTON:
+                return 0
 
     dest = settings["dest"]
     password = settings.get("password")
@@ -1516,12 +1539,25 @@ def _headless_task(rest: list) -> int:
                                                                 
                                                                      
                                                      
-            if (settings.get("chunk")
-                    and settings.get("create_mode") != CREATE_MODE_BACKUP
-                    and "?" not in dest):
-                p = Path(dest)
-                dest = str(p.parent / (p.stem + "_????" + (p.suffix or ".zpaq")))
-            cmd = _build_create_cmd(zpaq, settings, srcs, dest, password)
+             
+                                                                   
+                                                                   
+                                                                
+                                                                    
+                                                                        
+                                                                    
+                                        
+            vss_error = vss_ops.precheck(settings, srcs)
+            if vss_error:
+                rc, log, ok = 2, vss_error + "\n", False
+                cmd = None
+            else:
+                if (settings.get("chunk")
+                        and settings.get("create_mode") != CREATE_MODE_BACKUP
+                        and "?" not in dest):
+                    p = Path(dest)
+                    dest = str(p.parent / (p.stem + "_????" + (p.suffix or ".zpaq")))
+                cmd = _build_create_cmd(zpaq, settings, srcs, dest, password)
 
                                                             
          

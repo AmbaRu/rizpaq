@@ -487,6 +487,7 @@ class ArchiveCreateDialog(QDialog):
         self._opt_nodedup = QCheckBox(tr("create.opt_nodedup"))
         self._opt_nodedup.setToolTip(tr("tip.nodedup"))
         self._opt_vss = QCheckBox(tr("create.opt_vss"))
+        self._opt_vss.setToolTip(tr("tip.vss"))
         self._opt_noonedrive = QCheckBox(tr("create.opt_noonedrive"))
         self._opt_ignore = QCheckBox(tr("create.opt_ignore"))
         self._opt_shutdown = QCheckBox(tr("create.opt_shutdown"))

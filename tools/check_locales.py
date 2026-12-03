@@ -145,6 +145,13 @@ DYNAMIC_KEYS = {
                                  
     "digest.backups",
     "digest.tests",
+} | {
+                                                      
+                                                                    
+                                                                 
+    "create.vss_local_only",
+    "create.vss_one_drive",
+    "create.vss_admin_failed",
 }
 
                                                                    

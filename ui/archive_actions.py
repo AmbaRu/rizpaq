@@ -238,6 +238,7 @@ from core.paths import (
                                                                  
                                                             
 from core import mail_report, retention
+from core import vss as vss_ops
 from workers.mail_report_worker import MailReportWorker
 from workers.restore_drill_worker import RestoreDrillWorker
 from workers.extra_dests_worker import ExtraDestsWorker
@@ -3383,6 +3384,37 @@ class ArchiveActionsMixin:
             cwd = strip_base
             srcs = ["*"]
 
+                                                                     
+                                                                   
+                                                                          
+                                                                     
+                                                     
+        if settings.get("vss"):
+            if strip_base:
+                settings = dict(settings)
+                settings["vss"] = False
+            else:
+                code, bad = vss_ops.source_problem(srcs)
+                if code:
+                    QMessageBox.warning(
+                        self,
+                        tr("create.vss_title"),
+                        tr(
+                            vss_ops.problem_locale_key(code),
+                            path=bad or "—",
+                        ),
+                    )
+                    return
+                if not vss_ops.is_admin():
+                    answer = QMessageBox.question(
+                        self,
+                        tr("create.vss_title"),
+                        tr("create.vss_admin_required"),
+                        YES_NO_BUTTONS,
+                    )
+                    if answer != YES_BUTTON:
+                        return
+
         cmd = [self.zpaq_bin, "backup" if is_backup else "a", dest] + srcs
                                                                  
                                                                 
@@ -3938,9 +3970,13 @@ class ArchiveActionsMixin:
                                          
         self._create_report = None
         tail = output.strip()[-_TEST_TAIL:]
+        hint = vss_ops.failure_locale_key(output)
+        text = tail or tr("create.error_title")
+        if hint:
+            text = tr(hint) + "\n\n" + text
         self.statusBar().showMessage(tr("create.error_title"))
         QMessageBox.warning(
-            self, tr("create.error_title"), tail or tr("create.error_title")
+            self, tr("create.error_title"), text
         )
         self._handle_incomplete_archive(
             dest, bool(ctx.get("is_update")), output, password)
