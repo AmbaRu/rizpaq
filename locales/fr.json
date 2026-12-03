@@ -1028,6 +1028,7 @@
     "consolidate.backup_name": "Le nom de sortie doit différer du nom de base de l'ensemble backup : le moteur s'en sert pour trouver les parties et l'index.",
     "tip.create_mode_par2_volumes": "PAR2 protège chaque volume de l'ensemble séparément, y compris les fichiers d'index. Les index modifiés sont protégés à nouveau.",
     "create.opt_office_temp": "Exclure les fichiers temporaires Office",
-    "tip.office_temp": "Les fichiers de verrouillage Office (~$...) apparaissent lorsque le document est ouvert. Ils sont exclus par le masque *~$* ; le document lui-même est archivé."
+    "tip.office_temp": "Les fichiers de verrouillage Office (~$...) apparaissent lorsque le document est ouvert. Ils sont exclus par le masque *~$* ; le document lui-même est archivé.",
+    "scheduler.vss_admin_required": "Pour enregistrer une t?che VSS dans le Planificateur de t?ches, lancez Rizpaq en tant qu'administrateur et enregistrez ? nouveau la planification. La t?che n'a pas ?t? cr??e ni mise ? jour."
   }
 }

@@ -1028,6 +1028,7 @@
     "consolidate.backup_name": "Der Ausgabename muss sich vom Basisnamen des Backup-Satzes unterscheiden: über ihn findet die Engine die Teile und den Index des Satzes.",
     "tip.create_mode_par2_volumes": "PAR2 schützt jeden Band des Satzes einzeln, einschließlich der Indexdateien. Geänderte Indexdateien werden erneut geschützt.",
     "create.opt_office_temp": "Office-Tempdateien ausschließen",
-    "tip.office_temp": "Office-Sperrdateien (~$...) entstehen, während ein Dokument geöffnet ist. Sie werden mit der Maske *~$* ausgeschlossen; das Dokument selbst wird archiviert."
+    "tip.office_temp": "Office-Sperrdateien (~$...) entstehen, während ein Dokument geöffnet ist. Sie werden mit der Maske *~$* ausgeschlossen; das Dokument selbst wird archiviert.",
+    "scheduler.vss_admin_required": "Um eine VSS-Aufgabe im Aufgabenplaner zu registrieren, starten Sie Rizpaq als Administrator und speichern Sie den Zeitplan erneut. Die Aufgabe wurde nicht erstellt oder aktualisiert."
   }
 }

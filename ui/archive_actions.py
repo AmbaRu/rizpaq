@@ -253,6 +253,7 @@ from ui.archive_work_dialog import ArchiveWorkDialog
 from ui.extract_progress_dialog import ExtractProgressDialog
 from ui.i18n import tr
 from ui.presentation import format_size
+from ui.schedule_messages import schedule_error_detail
 from ui.test_modes import mode_label as test_mode_label
 from ui.qt_compat import (
     K_FS,
@@ -3046,7 +3047,6 @@ class ArchiveActionsMixin:
 
 
 
-
                                                                  
                                                                      
         if not schedule or not schedule.get("enabled"):
@@ -3063,8 +3063,9 @@ class ArchiveActionsMixin:
 
         try:
             text = tr("scheduler.scheduled_failed")
-            if error_text:
-                text = text + "\n\n" + error_text
+            detail = schedule_error_detail(error_text)
+            if detail:
+                text = text + "\n\n" + detail
             QMessageBox.warning(self, tr("scheduler.title"), text)
         except Exception:
             pass

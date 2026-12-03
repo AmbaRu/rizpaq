@@ -1028,6 +1028,7 @@
     "consolidate.backup_name": "O nome de saída deve ser diferente do nome base do conjunto backup: o motor o usa para encontrar as partes e o índice do conjunto.",
     "tip.create_mode_par2_volumes": "PAR2 protege cada volume do conjunto separadamente, incluindo os índices. Índices alterados são protegidos novamente.",
     "create.opt_office_temp": "Excluir arquivos temporários do Office",
-    "tip.office_temp": "Os arquivos de bloqueio do Office (~$...) aparecem enquanto o documento está aberto. São excluídos pela máscara *~$*; o documento em si é arquivado."
+    "tip.office_temp": "Os arquivos de bloqueio do Office (~$...) aparecem enquanto o documento está aberto. São excluídos pela máscara *~$*; o documento em si é arquivado.",
+    "scheduler.vss_admin_required": "Para registar uma tarefa VSS no Agendador de Tarefas, inicie o Rizpaq como administrador e guarde a programa??o novamente. A tarefa n?o foi criada nem atualizada."
   }
 }

@@ -45,12 +45,18 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from core.tasks import scheduler_task_name
+from core.vss import is_admin
 
                                                                      
                                                                 
                                                                
                        
 TASK_PREFIX = "Rizpaq_"
+
+                                                                       
+                                                           
+                          
+ELEVATION_REQUIRED_KEY = "scheduler.vss_admin_required"
 
                                                                    
                                                                    
@@ -185,12 +191,35 @@ def is_heartbeat_task_scheduled() -> bool:
     return bool(result and result.returncode == 0)
 
 
-def create_scheduled_task(
+def _vss_enabled(job: dict) -> bool:
+    pass
+
+
+
+
+
+
+    return bool((job or {}).get("vss"))
+
+
+def _vss_needs_admin(job: dict) -> bool:
+    pass
+
+
+
+
+
+
+
+    return _vss_enabled(job) and not is_admin()
+
+
+def create_scheduled_task_status(
     rzp_path,
     work: dict,
     job: dict,
     schedule: dict,
-) -> bool:
+) -> Tuple[bool, str]:
     pass
 
 
@@ -211,13 +240,22 @@ def create_scheduled_task(
 
 
 
+
+
+
+
+
+
     if os.name != "nt":
-        return False
+        return False, ""
 
     task_name = scheduler_task_name(work, job)
 
     if not schedule or not schedule.get("enabled"):
-        return remove_scheduled_task(work, job)
+        return remove_scheduled_task(work, job), ""
+
+    if _vss_needs_admin(job):
+        return False, ELEVATION_REQUIRED_KEY
 
     frequency = str(schedule.get("frequency", "daily") or "daily").lower()
     time_str = schedule.get("time", "10:00")
@@ -242,6 +280,11 @@ def create_scheduled_task(
                ),
            ),
            "/f"]
+
+    if _vss_enabled(job):
+                                                                     
+                                                                
+        cmd += ["/rl", "HIGHEST"]
 
     if frequency == "minute":
                                                                    
@@ -274,7 +317,23 @@ def create_scheduled_task(
     cmd += ["/st", time_str]
 
     result = _run_schtasks(cmd)
-    return bool(result and result.returncode == 0)
+    return bool(result and result.returncode == 0), ""
+
+
+def create_scheduled_task(
+    rzp_path,
+    work: dict,
+    job: dict,
+    schedule: dict,
+) -> bool:
+    pass
+
+
+
+
+
+    ok, _ = create_scheduled_task_status(rzp_path, work, job, schedule)
+    return ok
 
 
 def remove_scheduled_task(work: dict, job: dict) -> bool:

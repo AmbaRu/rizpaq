@@ -953,8 +953,8 @@ class TestApplySchedule(_TmpMixin):
         work, job = self._work_job()
         sched = {"enabled": True, "frequency": "daily",
                  "time": "02:00", "interval": 1}
-        with mock.patch("core.scheduler.create_scheduled_task",
-                        return_value=True) as c, \
+        with mock.patch("core.scheduler.create_scheduled_task_status",
+                        return_value=(True, "")) as c, \
              mock.patch.object(QMessageBox, "warning"):
             host._apply_schedule(work, job, sched)
             host.wait_for_workers()
@@ -974,8 +974,8 @@ class TestApplySchedule(_TmpMixin):
         host = _Host(self.dir)
         work, job = self._work_job()
         sched = {"enabled": False}
-        with mock.patch("core.scheduler.create_scheduled_task",
-                        return_value=True) as c:
+        with mock.patch("core.scheduler.create_scheduled_task_status",
+                        return_value=(True, "")) as c:
             host._apply_schedule(work, job, sched)
             host.wait_for_workers()
         c.assert_called_once_with(
@@ -985,8 +985,8 @@ class TestApplySchedule(_TmpMixin):
     def test_failed_create_shows_warning_only_when_enabled(self):
         host = _Host(self.dir)
         work, job = self._work_job()
-        with mock.patch("core.scheduler.create_scheduled_task",
-                        return_value=False), \
+        with mock.patch("core.scheduler.create_scheduled_task_status",
+                        return_value=(False, "")), \
              mock.patch.object(QMessageBox, "warning") as warn:
             host._apply_schedule(work, job, {"enabled": True})
             host.wait_for_workers()
@@ -996,8 +996,8 @@ class TestApplySchedule(_TmpMixin):
         pass
         host = _Host(self.dir)
         work, job = self._work_job()
-        with mock.patch("core.scheduler.create_scheduled_task",
-                        return_value=False), \
+        with mock.patch("core.scheduler.create_scheduled_task_status",
+                        return_value=(False, "")), \
              mock.patch.object(QMessageBox, "warning") as warn:
             host._apply_schedule(work, job, {"enabled": False})
             host.wait_for_workers()

@@ -1028,6 +1028,7 @@
     "consolidate.backup_name": "The output must differ from the backup set's base name: the engine uses it to find the set's parts and index.",
     "tip.create_mode_par2_volumes": "PAR2 protects every volume of the set separately, including the service indexes. Changed indexes are protected again.",
     "create.opt_office_temp": "Exclude Office temp files",
-    "tip.office_temp": "Office lock files (~$...) appear while a document is open. They are excluded with the *~$* mask; the document itself is still archived."
+    "tip.office_temp": "Office lock files (~$...) appear while a document is open. They are excluded with the *~$* mask; the document itself is still archived.",
+    "scheduler.vss_admin_required": "To register a VSS job in Task Scheduler, start Rizpaq as administrator and save the schedule again. The task was not created or updated."
   }
 }

@@ -59,9 +59,10 @@ class ScheduleCreateWorker(QThread):
 
 
 
+                                                                      
+                                                       
                                                                      
-                                                                   
-                        
+                                              
     done = Signal(bool, str)
 
     def __init__(self, rzp_path, work, job, schedule, parent=None):
@@ -73,17 +74,17 @@ class ScheduleCreateWorker(QThread):
 
     def run(self):
         try:
-            from core.scheduler import create_scheduled_task
+            from core.scheduler import create_scheduled_task_status
 
-            ok = bool(create_scheduled_task(
+            ok, error_text = create_scheduled_task_status(
                 self._rzp_path,
                 self._work,
                 self._job,
                 self._schedule,
-            ))
-            self.done.emit(ok, "")
+            )
+            self.done.emit(bool(ok), error_text or "")
         except Exception as exc:
-                                                                 
+                                                                        
                                                                        
                                           
             self.done.emit(False, f"{type(exc).__name__}: {exc}")

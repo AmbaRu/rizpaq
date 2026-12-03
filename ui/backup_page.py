@@ -265,6 +265,7 @@ from core.tasks import (
 from ui.config_bridge import _merge_cfg
 from ui.i18n import tr
 from ui.presentation import format_schedule, format_size
+from ui.schedule_messages import schedule_error_detail
 from ui.qt_compat import CUSTOM_CONTEXT, HEADER_STRETCH, NO_EDIT
 
 
@@ -2150,7 +2151,6 @@ class BackupPage(QWidget):
 
 
 
-
         if not schedule or not schedule.get("enabled"):
             return
 
@@ -2165,8 +2165,9 @@ class BackupPage(QWidget):
 
         try:
             text = tr("scheduler.scheduled_failed")
-            if err:
-                text = text + "\n\n" + err
+            detail = schedule_error_detail(err)
+            if detail:
+                text = text + "\n\n" + detail
             QMessageBox.warning(self, tr("scheduler.title"), text)
         except Exception:
             pass

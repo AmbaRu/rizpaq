@@ -1028,6 +1028,7 @@
     "consolidate.backup_name": "Il nome di output deve differire dal nome base del set backup: il motore lo usa per trovare le parti e l'indice.",
     "tip.create_mode_par2_volumes": "PAR2 protegge ogni volume del set separatamente, inclusi gli indici. Gli indici modificati vengono protetti di nuovo.",
     "create.opt_office_temp": "Escludi i file temporanei di Office",
-    "tip.office_temp": "I file di blocco di Office (~$...) compaiono quando il documento è aperto. Vengono esclusi con la maschera *~$*; il documento viene comunque archiviato."
+    "tip.office_temp": "I file di blocco di Office (~$...) compaiono quando il documento è aperto. Vengono esclusi con la maschera *~$*; il documento viene comunque archiviato.",
+    "scheduler.vss_admin_required": "Per registrare un'attivit? VSS nel Pianificatore attivit?, avvia Rizpaq come amministratore e salva di nuovo la pianificazione. L'attivit? non ? stata creata o aggiornata."
   }
 }

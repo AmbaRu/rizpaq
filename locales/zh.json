@@ -1028,6 +1028,7 @@
     "consolidate.backup_name": "输出名称必须不同于备份集的基础名称：引擎用它来查找集合的分片和索引。",
     "tip.create_mode_par2_volumes": "PAR2 会分别保护集中的每个分卷，包括索引文件；发生变化的索引会重新保护。",
     "create.opt_office_temp": "排除 Office 临时文件",
-    "tip.office_temp": "Office 锁文件 (~$...) 会在文档打开时产生，通过 *~$* 掩码排除；文档本身仍会归档。"
+    "tip.office_temp": "Office 锁文件 (~$...) 会在文档打开时产生，通过 *~$* 掩码排除；文档本身仍会归档。",
+    "scheduler.vss_admin_required": "?? VSS ????????????????????? Rizpaq ?????????????????"
   }
 }

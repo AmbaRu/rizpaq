@@ -1028,6 +1028,7 @@
     "consolidate.backup_name": "Nazwa wyjściowa musi różnić się od nazwy bazowej zestawu backup: silnik używa jej do znalezienia części i indeksu zestawu.",
     "tip.create_mode_par2_volumes": "PAR2 chroni każdy tom zestawu osobno, także pliki indeksowe. Zmienione indeksy są chronione ponownie.",
     "create.opt_office_temp": "Wyklucz pliki tymczasowe Office",
-    "tip.office_temp": "Pliki blokady Office (~$...) powstają, gdy dokument jest otwarty. Są wykluczane maską *~$*; sam dokument trafia do archiwum."
+    "tip.office_temp": "Pliki blokady Office (~$...) powstają, gdy dokument jest otwarty. Są wykluczane maską *~$*; sam dokument trafia do archiwum.",
+    "scheduler.vss_admin_required": "Aby zarejestrowa? zadanie VSS w Harmonogramie zada?, uruchom Rizpaq jako administrator i zapisz harmonogram ponownie. Zadanie nie zosta?o utworzone ani zaktualizowane."
   }
 }
