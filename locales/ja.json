@@ -286,6 +286,7 @@
     "create.vss_admin_required": "VSS には管理者権限が必要です。Windows が昇格を求めます。承認しないとバックアップは失敗します。スケジュールされたジョブでは、Rizpaq を管理者として起動し、ジョブを再登録してください。",
     "create.vss_one_drive": "VSS は 1 回の実行で 1 つのドライブしかバックアップできませんが、ソースが別のドライブにあります ({path})。ジョブを分割するか、VSS を無効にしてください。",
     "create.vss_local_only": "VSS はドライブ文字で始まるローカル パスでのみ動作します (例: C:\\Users\\...)。問題: {path}",
+    "create.vss_longpath_conflict": "VSS と長いパスのサポートは同時に使用できません。zpaqfranz はソースを //?/C:\\... に書き換え、VSS が拒否します。「長いパスのサポート (>255)」または VSS をオフにして、ジョブを再実行してください。",
     "create.vss_title": "ボリューム シャドウ コピー (VSS)",
     "create.password": "パスワード：",
     "create.password_confirm": "パスワードの確認：",
@@ -1029,6 +1030,6 @@
     "tip.create_mode_par2_volumes": "PAR2 はセット内の各ボリュームを個別に保護します。インデックスファイルも対象で、変更されたものは再保護されます。",
     "create.opt_office_temp": "Office の一時ファイルを除外",
     "tip.office_temp": "Office のロック ファイル (~$...) は文書を開いている間に作成されます。マスク *~$* で除外しますが、文書自体はアーカイブされます。",
-    "scheduler.vss_admin_required": "VSS ?????????????????????Rizpaq ?????????????????????????????????????????????????"
+    "scheduler.vss_admin_required": "VSS ジョブをタスクスケジューラに登録するには、Rizpaq を管理者として起動し、スケジュールを再度保存してください。タスクは作成または更新されませんでした。"
   }
 }

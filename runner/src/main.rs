@@ -471,7 +471,10 @@ fn run(rest: &[String]) -> i32 {
             cmd = None;
         } else {
             let vss_error = if tasks::py_truthy(settings.get("vss")) {
-                vss::precheck(&srcs)
+                vss::precheck(
+                    &srcs,
+                    tasks::py_truthy(settings.get("longpath")),
+                )
             } else {
                 None
             };

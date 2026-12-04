@@ -286,6 +286,7 @@
     "create.vss_admin_required": "VSS erfordert Administratorrechte. Windows fragt nach der Erhöhung; bestätigen Sie sie, sonst schlägt die Sicherung fehl. Starten Sie Rizpaq für eine geplante Aufgabe als Administrator und registrieren Sie die Aufgabe erneut.",
     "create.vss_one_drive": "VSS kann pro Lauf nur ein Laufwerk sichern, die Quellen liegen aber auf verschiedenen Laufwerken ({path}). Teilen Sie die Aufgabe auf oder deaktivieren Sie VSS.",
     "create.vss_local_only": "VSS funktioniert nur mit lokalen Pfaden, die mit einem Laufwerksbuchstaben beginnen (z. B. C:\\Users\\...). Problem: {path}",
+    "create.vss_longpath_conflict": "VSS und Unterstützung für lange Pfade können nicht zusammen verwendet werden: zpaqfranz schreibt die Pfade als //?/C:\\... um, und VSS lehnt dies ab. Deaktivieren Sie „Unterstützung für lange Pfade (>255)“ oder VSS und starten Sie den Auftrag erneut.",
     "create.vss_title": "Volumeschattenkopien (VSS)",
     "create.password": "Passwort:",
     "create.password_confirm": "Passwort bestätigen:",

@@ -77,6 +77,28 @@ class TestPrecheck(unittest.TestCase):
         self.assertIn(r"\\server\share", text)
         self.assertIn("local", text.lower())
 
+    def test_longpath_conflict_is_reported(self):
+        pass
+        text = vss.precheck(
+            {"vss": True, "longpath": True}, [r"C:\data"], admin=True
+        )
+        self.assertIn("long path", text.lower())
+
+    def test_longpath_without_vss_is_ok(self):
+        self.assertEqual(
+            vss.precheck(
+                {"vss": False, "longpath": True}, [r"C:\data"], admin=True
+            ),
+            "",
+        )
+
+    def test_longpath_conflict_precedes_admin_message(self):
+        text = vss.precheck(
+            {"vss": True, "longpath": True}, [r"C:\data"], admin=False
+        )
+        self.assertIn("long path", text.lower())
+        self.assertNotIn("administrator", text.lower())
+
 
 class TestLocaleKeys(unittest.TestCase):
     def test_problem_locale_keys(self):
@@ -90,6 +112,10 @@ class TestLocaleKeys(unittest.TestCase):
         self.assertEqual(
             vss.problem_locale_key(vss.VSS_MULTIPLE_DRIVES),
             "create.vss_one_drive",
+        )
+        self.assertEqual(
+            vss.problem_locale_key(vss.VSS_LONGPATH_CONFLICT),
+            "create.vss_longpath_conflict",
         )
 
     def test_failure_hint_for_path_error(self):
@@ -149,15 +175,14 @@ class TestHeadlessRefusesBeforeEngine(unittest.TestCase):
         self.dest = self.dir / "arc.zpaq"
         self.rzp = self.dir / "tasks.rzp"
 
-    def _run(self, sources, admin):
+    def _run(self, sources, admin, extra_job=None):
         container = T.empty_container("live")
         work = T.add_work(container, "Work", sources, str(self.dest))
-        job = T.add_job(
-            container,
-            work["id"],
-            {"title": "Job", "action": "backup", "task_log_mode": "full",
-             "vss": True},
-        )
+        job_data = {"title": "Job", "action": "backup",
+                    "task_log_mode": "full", "vss": True}
+        if extra_job:
+            job_data.update(extra_job)
+        job = T.add_job(container, work["id"], job_data)
         T.save_container(self.rzp, container)
         calls = []
 
@@ -195,6 +220,14 @@ class TestHeadlessRefusesBeforeEngine(unittest.TestCase):
         self.assertNotEqual(rc, 0)
         self.assertEqual(calls, [])
         self.assertIn("local path", log.lower())
+
+    def test_longpath_with_vss_is_reported_and_engine_not_started(self):
+        rc, calls, log = self._run(
+            [str(self.src)], admin=True, extra_job={"longpath": True}
+        )
+        self.assertNotEqual(rc, 0)
+        self.assertEqual(calls, [])
+        self.assertIn("long path", log.lower())
 
 
 if __name__ == "__main__":

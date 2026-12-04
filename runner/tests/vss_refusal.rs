@@ -26,6 +26,15 @@ struct Run {
 
 impl Run {
     fn new(name: &str, sources: &[String], vss_on: bool) -> Run {
+        Run::new_with_longpath(name, sources, vss_on, false)
+    }
+
+    fn new_with_longpath(
+        name: &str,
+        sources: &[String],
+        vss_on: bool,
+        longpath: bool,
+    ) -> Run {
         let root = std::env::temp_dir().join(format!(
             "rizpaq_vss_{}_{}",
             name,
@@ -48,6 +57,9 @@ impl Run {
         });
         if vss_on {
             job["vss"] = json!(true);
+        }
+        if longpath {
+            job["longpath"] = json!(true);
         }
         let container = json!({
             "format": "rizpaq.tasks",
@@ -154,6 +166,30 @@ fn missing_admin_rights_are_refused_before_engine() {
     assert!(
         log.to_lowercase().contains("administrator"),
         "в логе должно быть требование прав администратора:\n{}",
+        log
+    );
+}
+
+#[test]
+fn longpath_with_vss_is_refused_before_engine() {
+    let source = temp_source("longpath", "vss + longpath\n");
+    let run = Run::new_with_longpath(
+        "longpath",
+        &[source.to_string_lossy().into_owned()],
+        true,
+        true,
+    );
+    let status = run.status();
+    let log = run.log();
+    let marker = run.marker.exists();
+    run.cleanup();
+    let _ = std::fs::remove_dir_all(&source);
+
+    assert_eq!(status, "error", "статус задания должен быть error");
+    assert!(!marker, "движок не должен запускаться при VSS+longpath");
+    assert!(
+        log.to_lowercase().contains("long path"),
+        "в логе должна быть причина про несовместимость longpath:\n{}",
         log
     );
 }

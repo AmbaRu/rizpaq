@@ -3395,7 +3395,7 @@ class ArchiveActionsMixin:
                 settings = dict(settings)
                 settings["vss"] = False
             else:
-                code, bad = vss_ops.source_problem(srcs)
+                code, bad = vss_ops.check_problem(settings, srcs)
                 if code:
                     QMessageBox.warning(
                         self,

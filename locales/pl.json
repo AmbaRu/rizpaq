@@ -286,6 +286,7 @@
     "create.vss_admin_required": "VSS wymaga uprawnień administratora. Windows poprosi o podniesienie uprawnień; zatwierdź je, inaczej kopia się nie uda. W przypadku zadania zaplanowanego uruchom Rizpaq jako administrator i zarejestruj zadanie ponownie.",
     "create.vss_one_drive": "VSS może tworzyć kopię tylko jednego dysku na uruchomienie, a źródła są na różnych dyskach ({path}). Podziel zadanie lub wyłącz VSS.",
     "create.vss_local_only": "VSS działa tylko ze ścieżkami lokalnymi zaczynającymi się od litery dysku (np. C:\\Users\\...). Problem: {path}",
+    "create.vss_longpath_conflict": "VSS i obsługa długich ścieżek nie mogą być używane razem: zpaqfranz przepisuje źródła na //?/C:\\..., czego VSS odrzuca. Wyłącz „Obsługę długich ścieżek (>255)” lub VSS i uruchom zadanie ponownie.",
     "create.vss_title": "Kopie w tle woluminu (VSS)",
     "create.password": "Hasło:",
     "create.password_confirm": "Potwierdź hasło:",
@@ -1029,6 +1030,6 @@
     "tip.create_mode_par2_volumes": "PAR2 chroni każdy tom zestawu osobno, także pliki indeksowe. Zmienione indeksy są chronione ponownie.",
     "create.opt_office_temp": "Wyklucz pliki tymczasowe Office",
     "tip.office_temp": "Pliki blokady Office (~$...) powstają, gdy dokument jest otwarty. Są wykluczane maską *~$*; sam dokument trafia do archiwum.",
-    "scheduler.vss_admin_required": "Aby zarejestrowa? zadanie VSS w Harmonogramie zada?, uruchom Rizpaq jako administrator i zapisz harmonogram ponownie. Zadanie nie zosta?o utworzone ani zaktualizowane."
+    "scheduler.vss_admin_required": "Aby zarejestrować zadanie VSS w Harmonogramie zadań, uruchom Rizpaq jako administrator i zapisz harmonogram ponownie. Zadanie nie zostało utworzone ani zaktualizowane."
   }
 }

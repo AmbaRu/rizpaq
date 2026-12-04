@@ -286,6 +286,7 @@
     "create.vss_admin_required": "O VSS requer direitos de administrador. O Windows pedirá elevação; aceite-a, caso contrário o backup falhará. Para uma tarefa agendada, inicie o Rizpaq como administrador e registe a tarefa novamente.",
     "create.vss_one_drive": "O VSS só consegue fazer backup de uma unidade por execução, mas as origens estão em unidades diferentes ({path}). Divida a tarefa ou desative o VSS.",
     "create.vss_local_only": "O VSS só funciona com caminhos locais que começam com uma letra de unidade (por exemplo, C:\\Users\\...). Problema: {path}",
+    "create.vss_longpath_conflict": "O VSS e o suporte a caminhos longos não podem ser usados juntos: o zpaqfranz reescreve as fontes para //?/C:\\..., e o VSS as rejeita. Desative 'Suporte a caminhos longos (>255)' ou o VSS e execute a tarefa novamente.",
     "create.vss_title": "Cópias de sombra de volume (VSS)",
     "create.password": "Senha:",
     "create.password_confirm": "Confirmar senha:",
@@ -1029,6 +1030,6 @@
     "tip.create_mode_par2_volumes": "PAR2 protege cada volume do conjunto separadamente, incluindo os índices. Índices alterados são protegidos novamente.",
     "create.opt_office_temp": "Excluir arquivos temporários do Office",
     "tip.office_temp": "Os arquivos de bloqueio do Office (~$...) aparecem enquanto o documento está aberto. São excluídos pela máscara *~$*; o documento em si é arquivado.",
-    "scheduler.vss_admin_required": "Para registar uma tarefa VSS no Agendador de Tarefas, inicie o Rizpaq como administrador e guarde a programa??o novamente. A tarefa n?o foi criada nem atualizada."
+    "scheduler.vss_admin_required": "Para registar uma tarefa VSS no Agendador de Tarefas, inicie o Rizpaq como administrador e guarde a programação novamente. A tarefa não foi criada nem atualizada."
   }
 }

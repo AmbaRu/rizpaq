@@ -43,3 +43,17 @@ fn problem_text_mentions_local_path() {
     assert!(text.to_lowercase().contains("local path"));
     assert!(text.contains(r"\\server\share"));
 }
+
+#[test]
+fn longpath_conflict_is_reported_before_admin() {
+    let text = vss::precheck(&srcs(&[r"C:\data"]), true).unwrap();
+    assert!(text.to_lowercase().contains("long path"));
+    assert!(!text.to_lowercase().contains("administrator"));
+}
+
+#[test]
+fn longpath_is_ok_without_vss_conflict() {
+    assert!(!vss::settings_conflict(false, true));
+    assert!(vss::settings_conflict(true, true));
+    assert!(!vss::settings_conflict(true, false));
+}

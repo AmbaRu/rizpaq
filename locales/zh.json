@@ -286,6 +286,7 @@
     "create.vss_admin_required": "VSS 需要管理员权限。Windows 将请求提升权限；请确认，否则备份会失败。对于计划任务，请以管理员身份启动 Rizpaq 并重新注册任务。",
     "create.vss_one_drive": "VSS 每次只能备份一个驱动器，但源位于不同驱动器（{path}）。请拆分任务或禁用 VSS。",
     "create.vss_local_only": "VSS 仅适用于以驱动器号开头的本地路径（例如 C:\\Users\\...）。问题：{path}",
+    "create.vss_longpath_conflict": "VSS 和长路径支持不能同时使用：zpaqfranz 会将源路径改写为 //?/C:\\...，VSS 会拒绝。请关闭“长路径支持 (>255)”或 VSS，然后重新运行任务。",
     "create.vss_title": "卷影副本 (VSS)",
     "create.password": "密码：",
     "create.password_confirm": "确认密码：",
@@ -1029,6 +1030,6 @@
     "tip.create_mode_par2_volumes": "PAR2 会分别保护集中的每个分卷，包括索引文件；发生变化的索引会重新保护。",
     "create.opt_office_temp": "排除 Office 临时文件",
     "tip.office_temp": "Office 锁文件 (~$...) 会在文档打开时产生，通过 *~$* 掩码排除；文档本身仍会归档。",
-    "scheduler.vss_admin_required": "?? VSS ????????????????????? Rizpaq ?????????????????"
+    "scheduler.vss_admin_required": "要将 VSS 任务注册到任务计划程序，请以管理员身份启动 Rizpaq 并重新保存计划。任务未创建或更新。"
   }
 }

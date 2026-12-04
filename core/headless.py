@@ -710,7 +710,7 @@ def _headless_create(sources: list) -> int:
                                                                     
                                
     if settings.get("vss"):
-        code, bad = vss_ops.source_problem(srcs)
+        code, bad = vss_ops.check_problem(settings, srcs)
         if code:
             QMessageBox.warning(
                 None,

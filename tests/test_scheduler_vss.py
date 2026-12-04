@@ -207,6 +207,14 @@ class TestLocaleKey(unittest.TestCase):
             value = data["strings"]["scheduler.vss_admin_required"]
             self.assertNotIn("{", value, path.name)
 
+    def test_locale_values_are_not_mojibake(self):
+        pass
+        files = sorted((ROOT / "locales").glob("*.json"))
+        for path in files:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            value = data["strings"]["scheduler.vss_admin_required"]
+            self.assertNotIn("??", value, path.name)
+
 
 if __name__ == "__main__":
     unittest.main()
