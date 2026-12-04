@@ -353,6 +353,11 @@ instant, and nothing you were doing is lost.
   asks for confirmation first. The familiar single-folder version
   extraction is still there.
 
+### What's new in 3.2.4
+- Fixed VSS jobs failing with `VSS need X:something as path`. The sources and administrator rights are now checked before the engine starts; scheduled VSS tasks are registered with "Run with highest privileges" and are not created without elevation.
+- VSS and "Long path support (>255)" cannot be combined in zpaqfranz 65.20z: the engine rewrites sources to `//?/C:\...`, which VSS rejects. The app now stops before the engine with a clear message.
+- Corrected the localized VSS administrator message, which had been saved as `?????` in 8 of 10 languages.
+
 ### What's new in 3.2.3
 - The create dialog now excludes Office lock files by default with the `*~$*` mask, so `~$...` documents do not end up in the archive.
 
@@ -969,6 +974,11 @@ ZPAQ**. Один клик: старый RAR, набитый дублями, пр
   все версии в пронумерованных папках 0001, 0002, … . Данные идут через
   временную папку, а распаковка в непустую папку сначала спрашивает
   подтверждение. Привычное извлечение версии одной папки осталось на месте.
+
+### Что нового в 3.2.4
+- Исправлена ошибка VSS-заданий `VSS need X:something as path`: до запуска движка проверяются источники и права администратора; VSS-задания в расписании регистрируются с повышенными правами и не создаются без них.
+- VSS и «Поддержка длинных путей (>255)» несовместимы в zpaqfranz 65.20z: движок переписывает источники в `//?/C:\...`, и VSS их отклоняет. Программа теперь останавливается до движка с понятным сообщением.
+- Исправлено локализованное сообщение про права администратора для VSS: в 8 из 10 языков оно сохранилось как `?????`.
 
 ### Что нового в 3.2.3
 - Диалог создания по умолчанию исключает блокирующие файлы Office маской `*~$*`, поэтому `~$...` не попадают в архив.
