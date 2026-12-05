@@ -286,7 +286,7 @@
     "create.vss_admin_required": "VSS 需要管理员权限。Windows 将请求提升权限；请确认，否则备份会失败。对于计划任务，请以管理员身份启动 Rizpaq 并重新注册任务。",
     "create.vss_one_drive": "VSS 每次只能备份一个驱动器，但源位于不同驱动器（{path}）。请拆分任务或禁用 VSS。",
     "create.vss_local_only": "VSS 仅适用于以驱动器号开头的本地路径（例如 C:\\Users\\...）。问题：{path}",
-    "create.vss_longpath_conflict": "VSS 和长路径支持不能同时使用：zpaqfranz 会将源路径改写为 //?/C:\\...，VSS 会拒绝。请关闭“长路径支持 (>255)”或 VSS，然后重新运行任务。",
+    "create.vss_longpath_skipped": "VSS 已支持长路径：-longpath 标志不会传给 zpaqfranz（与 -vss 同时使用会失败）。备份将仅使用 VSS 继续。",
     "create.vss_title": "卷影副本 (VSS)",
     "create.password": "密码：",
     "create.password_confirm": "确认密码：",

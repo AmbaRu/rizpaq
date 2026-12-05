@@ -304,7 +304,9 @@ pub fn build_create_cmd(
             cmd.push(py_str(m));
         }
     }
-    if truthy(settings, "longpath") && !srcs.is_empty() && !srcs.iter().any(|s| s == "*") {
+    if truthy(settings, "longpath") && !truthy(settings, "vss")
+        && !srcs.is_empty() && !srcs.iter().any(|s| s == "*")
+    {
         cmd.push("-longpath".to_string());
     }
     if truthy(settings, "date") {

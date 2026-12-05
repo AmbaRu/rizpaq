@@ -286,7 +286,7 @@
     "create.vss_admin_required": "VSS には管理者権限が必要です。Windows が昇格を求めます。承認しないとバックアップは失敗します。スケジュールされたジョブでは、Rizpaq を管理者として起動し、ジョブを再登録してください。",
     "create.vss_one_drive": "VSS は 1 回の実行で 1 つのドライブしかバックアップできませんが、ソースが別のドライブにあります ({path})。ジョブを分割するか、VSS を無効にしてください。",
     "create.vss_local_only": "VSS はドライブ文字で始まるローカル パスでのみ動作します (例: C:\\Users\\...)。問題: {path}",
-    "create.vss_longpath_conflict": "VSS と長いパスのサポートは同時に使用できません。zpaqfranz はソースを //?/C:\\... に書き換え、VSS が拒否します。「長いパスのサポート (>255)」または VSS をオフにして、ジョブを再実行してください。",
+    "create.vss_longpath_skipped": "VSS は長いパスに既に対応しています。-longpath フラグは zpaqfranz に渡しません（-vss と併用すると失敗します）。バックアップは VSS のみで続行されます。",
     "create.vss_title": "ボリューム シャドウ コピー (VSS)",
     "create.password": "パスワード：",
     "create.password_confirm": "パスワードの確認：",

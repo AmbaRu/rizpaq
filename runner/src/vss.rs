@@ -3,14 +3,18 @@ pub const NO_SOURCES: &str = "no_sources";
 pub const NOT_LOCAL: &str = "not_local";
 pub const UNC: &str = "unc";
 pub const MULTIPLE_DRIVES: &str = "multiple_drives";
-pub const LONGPATH_CONFLICT: &str = "longpath_conflict";
+pub const LONGPATH_SKIPPED: &str = "longpath_skipped";
 
 pub const ADMIN_TEXT: &str = "VSS requires administrator rights, but this run is not elevated. Start Rizpaq as administrator (for a scheduled job, register the task with 'Run with highest privileges') or disable VSS.";
 
-pub const LONGPATH_TEXT: &str = "VSS and long path support cannot be used together in this zpaqfranz version: -longpath rewrites sources to //?/C:\\..., which VSS rejects with 'VSS need X:something as path (missing :)'. Turn off 'Long path support (>255)' or VSS and run the job again.";
+pub const LONGPATH_SKIPPED_TEXT: &str = "VSS already handles long paths, so the -longpath flag is not sent to zpaqfranz: with -vss the engine rewrites sources to //?/C:\\... and fails with 'VSS need X:something as path'. The backup continues with VSS only.";
 
-pub fn settings_conflict(vss: bool, longpath: bool) -> bool {
-    vss && longpath
+pub fn longpath_warning(vss: bool, longpath: bool) -> Option<&'static str> {
+    if vss && longpath {
+        Some(LONGPATH_SKIPPED_TEXT)
+    } else {
+        None
+    }
 }
 
 pub fn source_problem(srcs: &[String]) -> Option<(&'static str, String)> {
@@ -57,7 +61,7 @@ pub fn problem_text(code: &str, bad: &str) -> String {
             bad
         ),
         NO_SOURCES => "VSS needs at least one local source path.".to_string(),
-        LONGPATH_CONFLICT => LONGPATH_TEXT.to_string(),
+        LONGPATH_SKIPPED => LONGPATH_SKIPPED_TEXT.to_string(),
         _ => format!(
             "VSS needs local paths with a drive letter (for example \
              C:\\Users\\...), got {}. Use a local disk or disable VSS.",
@@ -66,10 +70,7 @@ pub fn problem_text(code: &str, bad: &str) -> String {
     }
 }
 
-pub fn precheck(srcs: &[String], longpath: bool) -> Option<String> {
-    if settings_conflict(true, longpath) {
-        return Some(LONGPATH_TEXT.to_string());
-    }
+pub fn precheck(srcs: &[String]) -> Option<String> {
     if let Some((code, bad)) = source_problem(srcs) {
         return Some(problem_text(code, &bad));
     }

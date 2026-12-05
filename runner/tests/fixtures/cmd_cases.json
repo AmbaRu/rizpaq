@@ -146,7 +146,6 @@
       "~$*",
       "-not",
       "*.tmp",
-      "-longpath",
       "-date",
       "-vss",
       "-checksize",
@@ -156,7 +155,7 @@
       "-chunk",
       "100m"
     ],
-    "expected_cmdline": "C:\\bin\\zpaqfranz.exe a \"D:\\My Backups\\docs backup.zpaq\" C:\\data\\docs C:\\data\\photos -open -nolfast -m256 -comment \"ежедневный бэкап\" -only *.docx -only *.xlsx -not ~$* -not *.tmp -longpath -date -vss -checksize 1024 -errorlog C:\\logs\\rizpaq_err.txt -chunk 100m"
+    "expected_cmdline": "C:\\bin\\zpaqfranz.exe a \"D:\\My Backups\\docs backup.zpaq\" C:\\data\\docs C:\\data\\photos -open -nolfast -m256 -comment \"ежедневный бэкап\" -only *.docx -only *.xlsx -not ~$* -not *.tmp -date -vss -checksize 1024 -errorlog C:\\logs\\rizpaq_err.txt -chunk 100m"
   },
   {
     "kind": "create",
@@ -346,7 +345,6 @@
       "-open",
       "-nolfast",
       "-sha256",
-      "-longpath",
       "-date",
       "-norecursion",
       "-forcewindows",
@@ -360,7 +358,7 @@
       "-sfx",
       "C:\\bin\\sfx.sfx"
     ],
-    "expected_cmdline": "C:\\bin\\zpaqfranz.exe a E:\\arc\\full.zpaq C:\\a\\ \"D:\\b b\" -open -nolfast -sha256 -longpath -date -norecursion -forcewindows -xls -nochecksum -nodedup -vss -noonedrive -ignore -shutdown -sfx C:\\bin\\sfx.sfx"
+    "expected_cmdline": "C:\\bin\\zpaqfranz.exe a E:\\arc\\full.zpaq C:\\a\\ \"D:\\b b\" -open -nolfast -sha256 -date -norecursion -forcewindows -xls -nochecksum -nodedup -vss -noonedrive -ignore -shutdown -sfx C:\\bin\\sfx.sfx"
   },
   {
     "kind": "create",

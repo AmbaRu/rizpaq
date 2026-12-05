@@ -336,6 +336,13 @@ fn run(rest: &[String]) -> i32 {
 
     let mut tmp_dir: Option<PathBuf> = None;
     let mut cmd: Option<Vec<String>> = None;
+    let vss_longpath_note = match vss::longpath_warning(
+        tasks::py_truthy(settings.get("vss")),
+        tasks::py_truthy(settings.get("longpath")),
+    ) {
+        Some(t) => format!("[rizpaq] {}\n", t),
+        None => String::new(),
+    };
     let mut par2_note = String::new();
     let mut par2_reason: Option<&'static str> = None;
 
@@ -471,16 +478,13 @@ fn run(rest: &[String]) -> i32 {
             cmd = None;
         } else {
             let vss_error = if tasks::py_truthy(settings.get("vss")) {
-                vss::precheck(
-                    &srcs,
-                    tasks::py_truthy(settings.get("longpath")),
-                )
+                vss::precheck(&srcs)
             } else {
                 None
             };
             if let Some(text) = vss_error {
                 rc = 2;
-                log_out = format!("{}\n", text);
+                log_out = format!("{}{}\n", vss_longpath_note, text);
                 ok = false;
                 cmd = None;
             } else {
@@ -535,7 +539,7 @@ fn run(rest: &[String]) -> i32 {
             } else {
                 let (r, l) = engine::run_engine(c);
                 rc = r;
-                log_out = l;
+                log_out = format!("{}{}", vss_longpath_note, l);
                 ok = engine_success(rc, &action);
             }
         }

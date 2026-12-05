@@ -18,6 +18,11 @@
 
 
 
+
+
+
+
+
 from __future__ import annotations
 
 import ctypes
@@ -30,7 +35,7 @@ VSS_NO_SOURCES = "no_sources"
 VSS_NOT_LOCAL = "not_local"
 VSS_UNC = "unc"
 VSS_MULTIPLE_DRIVES = "multiple_drives"
-VSS_LONGPATH_CONFLICT = "longpath_conflict"
+VSS_LONGPATH_SKIPPED = "longpath_skipped"
 
                                                                 
                                                                   
@@ -40,14 +45,15 @@ _ADMIN_TEXT = (
     "task with 'Run with highest privileges') or disable VSS."
 )
 
-                                                                      
-                                                                      
-                                                                 
-_LONGPATH_TEXT = (
-    "VSS and long path support cannot be used together in this zpaqfranz "
-    r"version: -longpath rewrites sources to //?/C:\..., which VSS rejects "
-    "with 'VSS need X:something as path (missing :)'. Turn off 'Long path "
-    "support (>255)' or VSS and run the job again."
+                                                                       
+                                                                    
+                                                                        
+                                                               
+_LONGPATH_SKIPPED_TEXT = (
+    "VSS already handles long paths, so the -longpath flag is not sent to "
+    r"zpaqfranz: with -vss the engine rewrites sources to //?/C:\... and "
+    "fails with 'VSS need X:something as path'. The backup continues with "
+    "VSS only."
 )
 
 
@@ -91,7 +97,7 @@ def source_problem(sources: Iterable[object]) -> Tuple[str, str]:
     return VSS_OK, ""
 
 
-def settings_problem(settings: dict) -> Tuple[str, str]:
+def longpath_warning(settings: dict) -> str:
     pass
 
 
@@ -100,25 +106,16 @@ def settings_problem(settings: dict) -> Tuple[str, str]:
 
     cfg = settings or {}
     if cfg.get("vss") and cfg.get("longpath"):
-        return VSS_LONGPATH_CONFLICT, ""
-    return VSS_OK, ""
-
-
-def check_problem(settings: dict,
-                  sources: Iterable[object]) -> Tuple[str, str]:
-    pass
-    code, bad = settings_problem(settings)
-    if code:
-        return code, bad
-    return source_problem(sources)
+        return _LONGPATH_SKIPPED_TEXT
+    return ""
 
 
 def problem_locale_key(code: str) -> str:
     pass
     if code == VSS_MULTIPLE_DRIVES:
         return "create.vss_one_drive"
-    if code == VSS_LONGPATH_CONFLICT:
-        return "create.vss_longpath_conflict"
+    if code == VSS_LONGPATH_SKIPPED:
+        return "create.vss_longpath_skipped"
     if code in (VSS_NOT_LOCAL, VSS_UNC, VSS_NO_SOURCES):
         return "create.vss_local_only"
     return ""
@@ -138,8 +135,8 @@ def _problem_text(code: str, bad: str) -> str:
         )
     if code == VSS_NO_SOURCES:
         return "VSS needs at least one local source path."
-    if code == VSS_LONGPATH_CONFLICT:
-        return _LONGPATH_TEXT
+    if code == VSS_LONGPATH_SKIPPED:
+        return _LONGPATH_SKIPPED_TEXT
     return (
         "VSS needs local paths with a drive letter (for example "
         r"C:\Users\...), got %s. Use a local disk or disable VSS." % bad
@@ -157,7 +154,7 @@ def precheck(settings: dict, sources: Iterable[object],
 
     if not (settings or {}).get("vss"):
         return ""
-    code, bad = check_problem(settings, sources)
+    code, bad = source_problem(sources)
     if code:
         return _problem_text(code, bad)
     if not (is_admin() if admin is None else admin):

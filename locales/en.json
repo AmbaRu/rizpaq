@@ -268,7 +268,7 @@
     "create.vss_admin_required": "VSS requires administrator rights. Windows will ask for elevation; accept it, otherwise the backup will fail. For a scheduled job, start Rizpaq as administrator and re-register the task.",
     "create.vss_one_drive": "VSS can back up only one drive per run, but the sources are on different drives ({path}). Split the job or disable VSS.",
     "create.vss_local_only": "VSS works only with local paths that start with a drive letter (for example C:\\Users\\...). Problem: {path}",
-    "create.vss_longpath_conflict": "VSS and long path support cannot be used together: zpaqfranz rewrites sources to //?/C:\\..., which VSS rejects. Turn off 'Long path support (>255)' or VSS and run the job again.",
+    "create.vss_longpath_skipped": "VSS already handles long paths: the -longpath flag is not sent to zpaqfranz (with -vss it fails). The backup continues with VSS only.",
     "create.vss_title": "Volume Shadow Copies (VSS)",
     "create.password": "Password:",
     "create.password_confirm": "Repeat password:",

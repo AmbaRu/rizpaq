@@ -45,15 +45,36 @@ fn problem_text_mentions_local_path() {
 }
 
 #[test]
-fn longpath_conflict_is_reported_before_admin() {
-    let text = vss::precheck(&srcs(&[r"C:\data"]), true).unwrap();
+fn longpath_warning_when_vss_on() {
+    let text = vss::longpath_warning(true, true).unwrap();
     assert!(text.to_lowercase().contains("long path"));
-    assert!(!text.to_lowercase().contains("administrator"));
+    assert!(vss::longpath_warning(false, true).is_none());
+    assert!(vss::longpath_warning(true, false).is_none());
 }
 
 #[test]
-fn longpath_is_ok_without_vss_conflict() {
-    assert!(!vss::settings_conflict(false, true));
-    assert!(vss::settings_conflict(true, true));
-    assert!(!vss::settings_conflict(true, false));
+fn cmdline_drops_longpath_when_vss_on() {
+    let mut settings = serde_json::json!({
+        "vss": true,
+        "longpath": true,
+    });
+    let cmd = rizpaq_task::cmdline::build_create_cmd(
+        "zpaq",
+        &settings,
+        &srcs(&[r"C:\data"]),
+        r"C:\a.zpaq",
+        None,
+    );
+    assert!(cmd.iter().any(|a| a == "-vss"));
+    assert!(!cmd.iter().any(|a| a == "-longpath"));
+
+    settings["vss"] = serde_json::json!(false);
+    let cmd = rizpaq_task::cmdline::build_create_cmd(
+        "zpaq",
+        &settings,
+        &srcs(&[r"C:\data"]),
+        r"C:\a.zpaq",
+        None,
+    );
+    assert!(cmd.iter().any(|a| a == "-longpath"));
 }

@@ -154,7 +154,7 @@ DYNAMIC_KEYS = {
     "create.vss_local_only",
     "create.vss_one_drive",
     "create.vss_admin_failed",
-    "create.vss_longpath_conflict",
+    "create.vss_longpath_skipped",
     "scheduler.vss_admin_required",
 }
 

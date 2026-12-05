@@ -10,6 +10,7 @@ fn stub_engine(root: &Path) -> PathBuf {
         &stub,
         "@echo off\r\n\
          > \"%~dp0engine_ran.txt\" echo ran\r\n\
+         > \"%~dp0engine_args.txt\" echo %*\r\n\
          exit /b 0\r\n",
     )
     .unwrap();
@@ -19,6 +20,7 @@ fn stub_engine(root: &Path) -> PathBuf {
 struct Run {
     root: PathBuf,
     marker: PathBuf,
+    args_path: PathBuf,
     log_path: PathBuf,
     container_path: PathBuf,
     outcome: ExitStatus,
@@ -91,6 +93,7 @@ impl Run {
 
         Run {
             marker: root.join("engine_ran.txt"),
+            args_path: root.join("engine_args.txt"),
             log_path: PathBuf::from(format!(
                 "{}.log",
                 container_path.to_string_lossy()
@@ -171,7 +174,8 @@ fn missing_admin_rights_are_refused_before_engine() {
 }
 
 #[test]
-fn longpath_with_vss_is_refused_before_engine() {
+fn longpath_with_vss_runs_without_the_flag_and_warns() {
+    let elevated = vss::is_admin();
     let source = temp_source("longpath", "vss + longpath\n");
     let run = Run::new_with_longpath(
         "longpath",
@@ -182,14 +186,25 @@ fn longpath_with_vss_is_refused_before_engine() {
     let status = run.status();
     let log = run.log();
     let marker = run.marker.exists();
+    let args = std::fs::read_to_string(&run.args_path).unwrap_or_default();
     run.cleanup();
     let _ = std::fs::remove_dir_all(&source);
 
-    assert_eq!(status, "error", "статус задания должен быть error");
-    assert!(!marker, "движок не должен запускаться при VSS+longpath");
+    if elevated {
+        assert_eq!(status, "ok", "задание с VSS+longpath должно выполниться");
+        assert!(marker, "движок должен запускаться, longpath больше не блокер");
+        assert!(
+            !args.contains("-longpath"),
+            "в команду не должен уйти -longpath:\n{}",
+            args
+        );
+    } else {
+        assert_eq!(status, "error", "без прав VSS всё ещё блокируется");
+        assert!(!marker, "движок не должен запускаться без прав администратора");
+    }
     assert!(
         log.to_lowercase().contains("long path"),
-        "в логе должна быть причина про несовместимость longpath:\n{}",
+        "в логе должно быть предупреждение про long path:\n{}",
         log
     );
 }

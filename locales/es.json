@@ -286,7 +286,7 @@
     "create.vss_admin_required": "VSS requiere derechos de administrador. Windows pedirá elevación; acéptela o la copia fallará. Para una tarea programada, inicie Rizpaq como administrador y vuelva a registrar la tarea.",
     "create.vss_one_drive": "VSS solo puede hacer copia de una unidad por ejecución, pero los orígenes están en unidades distintas ({path}). Divida la tarea o desactive VSS.",
     "create.vss_local_only": "VSS solo funciona con rutas locales que empiezan por una letra de unidad (por ejemplo, C:\\Users\\...). Problema: {path}",
-    "create.vss_longpath_conflict": "VSS y la compatibilidad con rutas largas no se pueden usar juntos: zpaqfranz reescribe las rutas como //?/C:\\..., y VSS las rechaza. Desactive «Compatibilidad con rutas largas (>255)» o VSS y vuelva a ejecutar la tarea.",
+    "create.vss_longpath_skipped": "VSS ya admite rutas largas: la opción -longpath no se envía a zpaqfranz (con -vss falla). La copia continúa solo con VSS.",
     "create.vss_title": "Copias de sombra de volumen (VSS)",
     "create.password": "Contraseña:",
     "create.password_confirm": "Confirmar contraseña:",

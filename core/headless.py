@@ -437,7 +437,10 @@ def _build_create_cmd(zpaq_bin, settings, srcs, dest, password):
         cmd += ["-only", m]
     for m in settings.get("not_masks", []) or []:
         cmd += ["-not", m]
-    if settings.get("longpath"):
+                                                                  
+                                                                      
+                                                                
+    if settings.get("longpath") and not settings.get("vss"):
         if srcs and "*" not in srcs:
             cmd.append("-longpath")
     if settings.get("date"):
@@ -710,7 +713,7 @@ def _headless_create(sources: list) -> int:
                                                                     
                                
     if settings.get("vss"):
-        code, bad = vss_ops.check_problem(settings, srcs)
+        code, bad = vss_ops.source_problem(srcs)
         if code:
             QMessageBox.warning(
                 None,
@@ -727,6 +730,12 @@ def _headless_create(sources: list) -> int:
             )
             if answer != YES_BUTTON:
                 return 0
+        if vss_ops.longpath_warning(settings):
+            QMessageBox.information(
+                None,
+                tr("create.vss_title"),
+                tr("create.vss_longpath_skipped"),
+            )
 
     dest = settings["dest"]
     password = settings.get("password")
@@ -1378,6 +1387,11 @@ def _headless_task(rest: list) -> int:
     )
     par2_note = ""
     par2_reason = None                                                
+                                                                 
+    vss_note = ""
+    if settings.get("vss") and vss_ops.longpath_warning(settings):
+        vss_note = "[rizpaq] " + vss_ops.longpath_warning(settings) + "\n"
+
     try:
         if skip_run:
                                                                  
@@ -1549,7 +1563,7 @@ def _headless_task(rest: list) -> int:
                                         
             vss_error = vss_ops.precheck(settings, srcs)
             if vss_error:
-                rc, log, ok = 2, vss_error + "\n", False
+                rc, log, ok = 2, vss_note + vss_error + "\n", False
                 cmd = None
             else:
                 if (settings.get("chunk")
@@ -1591,6 +1605,8 @@ def _headless_task(rest: list) -> int:
                 except ContainerLockBusy:
                     rc, log = 2, "[rizpaq] archive is busy, another job is writing it\n"
                     ok = False
+                if vss_note:
+                    log = vss_note + log
                                                                       
                                                                      
                                                                     

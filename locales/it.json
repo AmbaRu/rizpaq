@@ -286,7 +286,7 @@
     "create.vss_admin_required": "VSS richiede privilegi di amministratore. Windows chiederà l'elevazione; accettala, altrimenti il backup fallirà. Per un'attività pianificata, avvia Rizpaq come amministratore e registra di nuovo l'attività.",
     "create.vss_one_drive": "VSS può eseguire il backup di una sola unità per esecuzione, ma le origini sono su unità diverse ({path}). Dividi il processo o disattiva VSS.",
     "create.vss_local_only": "VSS funziona solo con percorsi locali che iniziano con una lettera di unità (ad esempio C:\\Users\\...). Problema: {path}",
-    "create.vss_longpath_conflict": "VSS e il supporto dei percorsi lunghi non possono essere usati insieme: zpaqfranz riscrive le fonti in //?/C:\\..., e VSS le rifiuta. Disattiva «Supporto percorsi lunghi (>255)» o VSS ed esegui di nuovo l'attività.",
+    "create.vss_longpath_skipped": "VSS gestisce già i percorsi lunghi: il flag -longpath non viene inviato a zpaqfranz (con -vss fallisce). Il backup prosegue solo con VSS.",
     "create.vss_title": "Copie shadow del volume (VSS)",
     "create.password": "Password:",
     "create.password_confirm": "Conferma password:",

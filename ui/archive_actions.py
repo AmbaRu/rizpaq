@@ -3395,7 +3395,7 @@ class ArchiveActionsMixin:
                 settings = dict(settings)
                 settings["vss"] = False
             else:
-                code, bad = vss_ops.check_problem(settings, srcs)
+                code, bad = vss_ops.source_problem(srcs)
                 if code:
                     QMessageBox.warning(
                         self,
@@ -3415,6 +3415,12 @@ class ArchiveActionsMixin:
                     )
                     if answer != YES_BUTTON:
                         return
+                if vss_ops.longpath_warning(settings):
+                    QMessageBox.information(
+                        self,
+                        tr("create.vss_title"),
+                        tr("create.vss_longpath_skipped"),
+                    )
 
         cmd = [self.zpaq_bin, "backup" if is_backup else "a", dest] + srcs
                                                                  
@@ -3446,7 +3452,9 @@ class ArchiveActionsMixin:
         for m in settings.get("not_masks", []) or []:
             cmd += ["-not", m]
 
-        if settings.get("longpath"):
+                                                                      
+                                                                     
+        if settings.get("longpath") and not settings.get("vss"):
             if srcs and "*" not in srcs:
                 cmd.append("-longpath")
 
