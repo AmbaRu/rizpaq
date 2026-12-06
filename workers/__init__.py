@@ -17,6 +17,8 @@ from workers.stale_worker import StaleTaskWorker
 from workers.mail_report_worker import MailReportWorker
 from workers.restore_drill_worker import RestoreDrillWorker
 from workers.extra_dests_worker import ExtraDestsWorker
+from workers.mount_worker import MountWorker
+from workers.winfsp_worker import WinFspDownloadWorker
 
 __all__ = [
     "ZpaqWorker",
@@ -34,4 +36,6 @@ __all__ = [
     "MailReportWorker",
     "RestoreDrillWorker",
     "ExtraDestsWorker",
+    "MountWorker",
+    "WinFspDownloadWorker",
 ]

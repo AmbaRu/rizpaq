@@ -156,6 +156,24 @@ DYNAMIC_KEYS = {
     "create.vss_admin_failed",
     "create.vss_longpath_skipped",
     "scheduler.vss_admin_required",
+} | {
+                                                                    
+                                                                          
+    "menu.mount.all",
+    "menu.mount.latest",
+    "menu.mount.range",
+    "menu.mount.test",
+    "menu.mount.unmount",
+    "menu.mount.until",
+    "mount.engine_no_mount",
+    "mount.letter_busy",
+    "mount.mode.all",
+    "mount.mode.latest",
+    "mount.point_exists",
+    "mount.profile.network",
+    "mount.profile.ntfs",
+    "mount.profile.plain",
+    "mount.winfsp_missing",
 }
 
                                                                    

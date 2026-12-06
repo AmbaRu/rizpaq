@@ -115,6 +115,25 @@ class TreeEventsMixin:
                     lambda _c=False, m=mode: self._on_test_archive(arc_path, m)
                 )
 
+                                                                      
+                                                                        
+                                
+            mount_menu = menu.addMenu(tr("menu.mount"))
+            for key, handler_name in (
+                ("menu.mount.latest", "_on_mount_archive"),
+                ("menu.mount.all", "_on_mount_all"),
+                ("menu.mount.until", "_on_mount_until"),
+                ("menu.mount.range", "_on_mount_range"),
+                ("menu.mount.test", "_on_mount_test"),
+                ("menu.mount.unmount", "_on_unmount"),
+            ):
+                act = mount_menu.addAction(tr(key))
+                handler = getattr(self, handler_name, None)
+                if callable(handler):
+                    act.triggered.connect(
+                        lambda _c=False, h=handler, p=arc_path: h(p)
+                    )
+
                                                                      
                                             
              

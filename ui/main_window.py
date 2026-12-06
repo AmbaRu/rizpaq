@@ -55,6 +55,7 @@ from ui.language_bridge import LanguageBridgeMixin
 from ui.profile_bridge import ProfileBridgeMixin
 from ui.skin_bridge import SkinBridgeMixin
 from ui.menu_actions import MenuActionsMixin
+from ui.mount_actions import MountActionsMixin
 from ui.navigation import NavigationMixin
 from ui.progress_bridge import ProgressBridgeMixin
 from ui.qt_compat import WIDGET_SHORTCUT, multipart_pattern
@@ -90,6 +91,7 @@ class MainWindow(
     NavigationMixin,
     WindowLayoutMixin,
     MenuActionsMixin,
+    MountActionsMixin,
     UpdateActionsMixin,
 ):
     def __init__(self):

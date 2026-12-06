@@ -353,6 +353,11 @@ instant, and nothing you were doing is lost.
   asks for confirmation first. The familiar single-folder version
   extraction is still there.
 
+### What's new in 3.3.0
+- **Mount archive**: "Archive → Mount" opens a `.zpaq` as a read-only folder or drive letter through WinFsp, with no extraction. Choose the latest version, all versions (`VER00000000…`), a specific version/date or a range; passwords are supported.
+- A folder mount needs no administrator rights; a drive letter requires an administrator account. If WinFsp is missing, the dialog offers to download and install it, checking a pinned SHA-256 and showing a UAC prompt.
+- The archive is unmounted when Rizpaq closes by default; clear the checkbox to keep it alive. Manual unmount verifies the PID, process creation time and executable name before stopping anything.
+
 ### What's new in 3.2.5
 - VSS and "Long path support (>255)" now work together: VSS handles long paths itself, so `-longpath` is not sent when VSS is on. The backup continues with a warning instead of stopping.
 
@@ -514,6 +519,21 @@ instant, and nothing you were doing is lost.
 - Manage `.zpaq`, `.rzp`, `.zip`, `.7z`, `.rar` associations independently
   through the Explorer Integration dialog — turn any one on or off without
   affecting the others.
+
+### Mount an archive as a drive
+- **Archive → Mount** opens a `.zpaq` archive as a read-only folder or drive
+  letter through **WinFsp** — no extraction, no second copy on disk.
+- Four views: the latest version, every version (`VER00000000…` folders), a
+  specific version/date, or a version range. Files deleted later are still
+  visible in the historical views.
+- A folder mount point needs no administrator rights. A drive letter is
+  visible system-wide and requires an administrator account.
+- If WinFsp is missing, the dialog offers **Download and install WinFsp**:
+  the installer is fetched from the engine's site, checked against a pinned
+  SHA-256, and installed through UAC.
+- The mount is unmounted when Rizpaq closes by default. Clear the checkbox to
+  keep it alive; **Archive → Mount → Unmount** removes it later, checking the
+  PID and process creation time first so a reused PID cannot kill a stranger.
 
 ### Explorer integration
 - Right-click menu on `.zpaq`, `.zip`, `.7z`, `.rar`:

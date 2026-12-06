@@ -130,6 +130,25 @@ class MenuActionsMixin:
                 lambda _c=False, m=mode: self._on_test_archive(None, m)
             )
 
+                                                                    
+                                                                   
+                                                
+        m_mount = m_arc.addMenu(tr("menu.mount"))
+        for key, handler_name in (
+            ("menu.mount.latest", "_on_mount_archive"),
+            ("menu.mount.all", "_on_mount_all"),
+            ("menu.mount.until", "_on_mount_until"),
+            ("menu.mount.range", "_on_mount_range"),
+            ("menu.mount.test", "_on_mount_test"),
+            ("menu.mount.unmount", "_on_unmount"),
+        ):
+            act = m_mount.addAction(tr(key))
+            handler = getattr(self, handler_name, None)
+            if callable(handler):
+                act.triggered.connect(
+                    lambda _c=False, h=handler: h(None)
+                )
+
         m_arc.addSeparator()
 
         self._versions_menu = m_arc.addMenu(tr("menu.view.versions"))

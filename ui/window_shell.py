@@ -318,6 +318,16 @@ class WindowShellMixin:
             ev.ignore()
             return
 
+                                                                      
+                                                                    
+                                                               
+        try:
+            unmount = getattr(self, "_unmount_on_exit", None)
+            if callable(unmount):
+                unmount()
+        except Exception:
+            pass
+
                                                                          
                                                                   
                                                             
