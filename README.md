@@ -353,6 +353,10 @@ instant, and nothing you were doing is lost.
   asks for confirmation first. The familiar single-folder version
   extraction is still there.
 
+### What's new in 3.3.1
+- **zpaqfranz engine updated to v66.1a**: the bundled engine now supports `mount` natively (`mount -test` returns code 0), so mounting a `.zpaq` as a folder or drive works out of the box. The 3.3.0 build shipped v65.20z, where mount did not start reliably.
+- No interface changes: the mount dialog, WinFsp download with SHA-256 + UAC, profiles and unmount behaviour are the same as in 3.3.0.
+
 ### What's new in 3.3.0
 - **Mount archive**: "Archive → Mount" opens a `.zpaq` as a read-only folder or drive letter through WinFsp, with no extraction. Choose the latest version, all versions (`VER00000000…`), a specific version/date or a range; passwords are supported.
 - A folder mount needs no administrator rights; a drive letter requires an administrator account. If WinFsp is missing, the dialog offers to download and install it, checking a pinned SHA-256 and showing a UAC prompt.
