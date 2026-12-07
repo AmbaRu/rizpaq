@@ -97,6 +97,20 @@ class TestCommand(unittest.TestCase):
         self.assertTrue(name)
 
 
+class TestEngineDetection(unittest.TestCase):
+    def test_utf8_help_with_cyrillic_is_recognized(self):
+        """Справка движка в UTF-8 не должна ломать проверку mount."""
+        help_text = "zpaqfranz v66.1a\nCMD mount           Смонтировать архив\n"
+        result = subprocess.CompletedProcess(
+            args=["zpaqfranz", "h", "mount"], returncode=0,
+            stdout=help_text.encode("utf-8"), stderr=b"",
+        )
+        engine = sys.executable
+        with mock.patch.object(M.subprocess, "run", return_value=result), \
+             mock.patch.object(M, "_ENGINE_CACHE", {}):
+            self.assertTrue(M.engine_supports_mount(engine))
+
+
 class TestPreflight(unittest.TestCase):
     def test_existing_folder_is_a_blocker(self):
         with tempfile.TemporaryDirectory(prefix="mount_pre_") as d:

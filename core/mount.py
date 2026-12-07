@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from core import config as cfg_mod
+from core.zpaq_cli import decode_bytes
 
 MOUNT_OK = ""
 MOUNT_NO_WINFSP = "winfsp_missing"
@@ -129,11 +130,13 @@ def engine_supports_mount(zpaq_bin: os.PathLike) -> bool:
         return _ENGINE_CACHE[key]
     ok = False
     try:
+        # Без text=True: на русской Windows subprocess декодировал бы
+        # UTF-8-справку движка как cp1251 и падал до проверки фразы.
         out = subprocess.run(
-            [path, "h", "mount"], capture_output=True, text=True,
+            [path, "h", "mount"], capture_output=True,
             timeout=30,
         )
-        text = (out.stdout or "") + (out.stderr or "")
+        text = decode_bytes(out.stdout or "") + decode_bytes(out.stderr or "")
         ok = "CMD mount" in text
     except Exception:
         ok = False
