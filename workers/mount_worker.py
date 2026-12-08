@@ -23,7 +23,8 @@ class MountWorker(QThread):
 
 
 
-    mounted = Signal(int, int)                                 
+    # FILETIME — 64-битное число; Qt int обрезал бы его до 32 бит.
+    mounted = Signal(int, object)
     output = Signal(str)
     failed = Signal(str)
 

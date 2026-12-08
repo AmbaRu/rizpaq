@@ -6,6 +6,7 @@ import os
 import sys
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 from unittest import mock
 
@@ -237,6 +238,19 @@ class TestMountWorker(unittest.TestCase):
             worker.run()
         self.assertEqual(errors, ["mount failed"])
         self.assertEqual(worker.pid, 123)
+
+    def test_large_filetime_survives_signal(self):
+        """FILETIME не влезает в 32-битный Qt int."""
+        from workers.mount_worker import MountWorker
+
+        worker = MountWorker(["zpaq", "mount", "a", "b"])
+        got = []
+        worker.mounted.connect(lambda pid, created: got.append((pid, created)))
+        created = 134412083066198058
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", RuntimeWarning)
+            worker.mounted.emit(123, created)
+        self.assertEqual(got, [(123, created)])
 
     def test_successful_start_reports_pid(self):
         from workers.mount_worker import MountWorker
