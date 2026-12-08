@@ -130,8 +130,6 @@ def engine_supports_mount(zpaq_bin: os.PathLike) -> bool:
         return _ENGINE_CACHE[key]
     ok = False
     try:
-        # Без text=True: на русской Windows subprocess декодировал бы
-        # UTF-8-справку движка как cp1251 и падал до проверки фразы.
         out = subprocess.run(
             [path, "h", "mount"], capture_output=True,
             timeout=30,
