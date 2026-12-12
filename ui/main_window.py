@@ -244,12 +244,24 @@ class MainWindow(
                 )
             except Exception:
                 pass
+            try:
+                self.profile_bar.archives_only_changed.connect(
+                    self._on_archives_only_changed
+                )
+            except Exception:
+                pass
 
                                                                  
                                                                 
                                                                        
                                                         
         self._apply_profile_to_ui(self.current_profile())
+
+        try:
+            if bool(getattr(self._cfg, "tree_archives_only", False)):
+                self._on_archives_only_changed(True)
+        except Exception:
+            pass
 
         try:
             self.extract_bar.cancelRequested.connect(self._cancel_long_operations)
@@ -383,6 +395,29 @@ class MainWindow(
 
 
         self._switch_main_page("dashboard")
+
+    def _on_archives_only_changed(self, enabled):
+        from core import archive_index, config as config_mod
+
+        try:
+            self._cfg.tree_archives_only = bool(enabled)
+            config_mod.save(self._cfg)
+        except Exception:
+            pass
+
+        tree = getattr(self, "tree", None)
+        if tree is None:
+            return
+        dirs = set()
+        try:
+            for item in archive_index.list_archives():
+                path = Path(str(item.get("path") or ""))
+                for parent in path.parents:
+                    dirs.add(os.path.normcase(str(parent)))
+        except Exception:
+            pass
+        tree.set_archives_only(bool(enabled), dirs)
+        tree.build_fs_roots()
 
     def show_startup_digest(self):
         pass

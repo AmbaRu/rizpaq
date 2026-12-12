@@ -1076,6 +1076,8 @@
     "mount.letter_needs_admin": "驱动器号需要管理员帐户。请选择文件夹或以管理员身份登录。",
     "mount.value_required": "请为所选模式指定版本或范围。",
     "mount.downloading_winfsp": "正在下载 WinFsp 安装程序…",
-    "mount.not_running": "{path} 的挂载已不再活动 — 记录已删除。"
+    "mount.not_running": "{path} 的挂载已不再活动 — 记录已删除。",
+    "tree.archives_only": "仅显示存档",
+    "tip.tree_archives_only": "在树中只显示包含存档的文件夹（.zpaq、多卷掩码、ZIP/7z/RAR），其余文件夹隐藏。打开的存档内的文件树和“版本”节点保持可见。该选项状态保存在设置中。"
   }
 }

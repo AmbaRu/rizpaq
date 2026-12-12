@@ -249,6 +249,7 @@ class DashboardPage(QWidget):
         self._history: list[RunEntry] = []
         self._tiles: dict = {}
         self._tile_values: dict = {}
+        self._tile_details: dict = {}
                                                                     
                                                                    
         self._alerts: list = []
@@ -401,7 +402,7 @@ class DashboardPage(QWidget):
         btn.setObjectName("dashTile")
         btn.setCheckable(True)
         btn.setCursor(Qt.PointingHandCursor)
-        btn.setMinimumHeight(56)
+        btn.setMinimumHeight(72)
 
         lay = QVBoxLayout(btn)
         lay.setContentsMargins(12, 4, 12, 4)
@@ -414,8 +415,14 @@ class DashboardPage(QWidget):
         caption_lbl.setObjectName("dashTileCaption")
         caption_lbl.setAlignment(Qt.AlignCenter)
         caption_lbl.setWordWrap(True)
+        detail = QLabel("")
+        detail.setObjectName("dashTileDetail")
+        detail.setAlignment(Qt.AlignCenter)
+        detail.setWordWrap(True)
         lay.addWidget(value)
         lay.addWidget(caption_lbl)
+        lay.addWidget(detail)
+        self._tile_details[kind] = detail
         self._tile_captions[kind] = caption_lbl
 
         btn.clicked.connect(lambda _checked=False, k=kind: self._set_filter(k))
@@ -454,6 +461,10 @@ class DashboardPage(QWidget):
         }}
         QLabel#dashTileCaption {{
             color: {skins.color('TEXT_MUTED')};
+        }}
+        QLabel#dashTileDetail {{
+            color: {skins.color('TEXT_MUTED')};
+            font-size: 10px;
         }}
         """
         btn.setStyleSheet(qss)
@@ -1106,6 +1117,7 @@ class DashboardPage(QWidget):
                                                                        
                                                                  
         backup_total = 0
+        test_total = 0
         backup_covered = 0
         files_total = 0
         volume = 0
@@ -1127,6 +1139,8 @@ class DashboardPage(QWidget):
                 backup_total += 1
                 if r.has_set:
                     backup_covered += 1
+            elif r.action == "test":
+                test_total += 1
             if r.archive_files:
                 files_total += r.archive_files
             if r.work_id not in seen_works:
@@ -1136,11 +1150,26 @@ class DashboardPage(QWidget):
 
         for kind, value_lbl in self._tile_values.items():
             if kind == "issues":
-                                                                      
-                                                                        
+                                                                       
+                                                                         
                 value_lbl.setText(f"{len(self._alert_works):,}".replace(",", " "))
                 continue
             value_lbl.setText(f"{counts[kind]:,}".replace(",", " "))
+
+        total = max(1, len(self._rows))
+        percent = counts["ok"] * 100 // total
+        details = {
+            "all": f"{tr('dashboard.type.backup')}: {backup_total} · "
+                   f"{tr('dashboard.type.test')}: {test_total}",
+            "ok": f"{percent}% {tr('dashboard.status.ok')}",
+            "error": f"{tr('dashboard.status.error')}: {counts['error']}",
+            "busy": f"{tr('dashboard.status.busy')}: {counts['busy']}",
+            "never": f"{counts['never']} / {len(self._rows)}",
+            "nopar2": f"{counts['nopar2']} / {len(self._rows)}",
+            "issues": f"{tr('dashboard.card.alerts')}: {len(self._alert_works)}",
+        }
+        for kind, detail_lbl in self._tile_details.items():
+            detail_lbl.setText(details.get(kind, ""))
 
                                                                 
         self._donut.set_counts({

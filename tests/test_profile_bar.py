@@ -71,6 +71,18 @@ class _BarCase(unittest.TestCase):
     def _checked(bar) -> dict:
         return {code: btn.isChecked() for code, btn in bar._profile_buttons.items()}
 
+    def test_archives_only_checkbox_has_tooltip_and_emits(self):
+        from PySide6.QtWidgets import QCheckBox
+
+        _host, bar = self._make()
+        box = bar.findChild(QCheckBox, "archiveTreeOnly")
+        self.assertIsNotNone(box)
+        self.assertTrue(box.toolTip())
+        seen = []
+        bar.archives_only_changed.connect(seen.append)
+        box.setChecked(True)
+        self.assertEqual(seen, [True])
+
     @staticmethod
     def _action_state(bar) -> dict:
         pass

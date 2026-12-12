@@ -1076,6 +1076,8 @@
     "mount.letter_needs_admin": "A drive letter requires an administrator account. Choose a folder or sign in as an administrator.",
     "mount.value_required": "Specify a version or range for the selected mode.",
     "mount.downloading_winfsp": "Downloading the WinFsp installer…",
-    "mount.not_running": "The mount at {path} is no longer active — entry removed."
+    "mount.not_running": "The mount at {path} is no longer active — entry removed.",
+    "tree.archives_only": "Archives only",
+    "tip.tree_archives_only": "Show only folders that contain archives (.zpaq, multipart masks, ZIP/7z/RAR) in the tree. Other folders are hidden. The file tree and the Versions node inside an opened archive stay visible. The checkbox state is saved in settings."
   }
 }

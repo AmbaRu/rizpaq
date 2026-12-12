@@ -1076,6 +1076,8 @@
     "mount.letter_needs_admin": "Une lettre de lecteur nécessite un compte administrateur. Choisissez un dossier ou connectez-vous en tant qu'administrateur.",
     "mount.value_required": "Indiquez une version ou une plage pour le mode sélectionné.",
     "mount.downloading_winfsp": "Téléchargement de l'installateur WinFsp…",
-    "mount.not_running": "Le montage {path} n'est plus actif — entrée supprimée."
+    "mount.not_running": "Le montage {path} n'est plus actif — entrée supprimée.",
+    "tree.archives_only": "Archives uniquement",
+    "tip.tree_archives_only": "Afficher dans l'arbre uniquement les dossiers contenant des archives (.zpaq, masques multiparties, ZIP/7z/RAR). Les autres dossiers sont masqués. L'arborescence des fichiers et le nœud «Versions» dans une archive ouverte restent visibles. L'état est enregistré dans les paramètres."
   }
 }

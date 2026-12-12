@@ -76,6 +76,21 @@ def _headers(page):
     return out
 
 
+class TestTileDetails(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.page = _make_page([
+            ("Есть набор", True, True),
+            ("Без набора", True, False),
+        ])
+
+    def test_tile_details_are_filled(self):
+        details = getattr(self.page, "_tile_details", {})
+        self.assertTrue(details)
+        self.assertTrue(any(ch.isdigit() for ch in details["all"].text()))
+        self.assertTrue(any(ch.isdigit() for ch in details["ok"].text()))
+
+
 class TestPar2Disabled(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

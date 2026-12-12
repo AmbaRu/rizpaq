@@ -1076,6 +1076,8 @@
     "mount.letter_needs_admin": "Una lettera di unità richiede un account amministratore. Scegli una cartella o accedi come amministratore.",
     "mount.value_required": "Specifica una versione o un intervallo per la modalità selezionata.",
     "mount.downloading_winfsp": "Download del programma di installazione WinFsp…",
-    "mount.not_running": "Il montaggio {path} non è più attivo — voce rimossa."
+    "mount.not_running": "Il montaggio {path} non è più attivo — voce rimossa.",
+    "tree.archives_only": "Solo archivi",
+    "tip.tree_archives_only": "Mostrare nell'albero solo le cartelle che contengono archivi (.zpaq, maschere multi-parte, ZIP/7z/RAR). Le altre cartelle sono nascoste. L'albero dei file e il nodo «Versioni» dentro un archivio aperto restano visibili. Lo stato viene salvato nelle impostazioni."
   }
 }

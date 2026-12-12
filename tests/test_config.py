@@ -63,6 +63,24 @@ class TestDefaults(unittest.TestCase):
             t.cleanup()
 
 
+class TestArchiveTreeFilter(unittest.TestCase):
+    def test_tree_archives_only_roundtrip(self):
+        t = _TmpCfg()
+        try:
+            s = Settings(tree_archives_only=True)
+            save(s, t.path)
+            self.assertTrue(load(t.path).tree_archives_only)
+        finally:
+            t.cleanup()
+
+    def test_tree_archives_only_default_false(self):
+        t = _TmpCfg()
+        try:
+            self.assertFalse(load(t.path).tree_archives_only)
+        finally:
+            t.cleanup()
+
+
 class TestRoundTrip(unittest.TestCase):
     def test_save_then_load(self):
         t = _TmpCfg()

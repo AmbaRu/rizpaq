@@ -77,6 +77,8 @@ class ArchiveTree(QTreeWidget):
                                                               
                                                                       
         self._arc_subtree_index: dict = {}
+        self._archives_only = False
+        self._archive_dirs: set = set()
         self._block_depth = 0
 
         self.itemExpanded.connect(self._on_expanded)
@@ -102,6 +104,28 @@ class ArchiveTree(QTreeWidget):
                 self.blockSignals(False)
 
                                                                            
+
+    def set_archives_only(self, enabled: bool, archive_dirs=None) -> None:
+        self._archives_only = bool(enabled)
+        self._archive_dirs = {
+            os.path.normcase(str(p)) for p in (archive_dirs or ())
+        }
+
+    def _has_archive_here(self, path: str) -> bool:
+        try:
+            with os.scandir(path) as it:
+                for entry in it:
+                    try:
+                        if not entry.is_file():
+                            continue
+                        name = entry.name.lower()
+                        if name.endswith(".zpaq") or name.endswith(UNI_EXTS):
+                            return True
+                    except OSError:
+                        continue
+        except OSError:
+            pass
+        return False
 
     def build_fs_roots(self) -> None:
         with self._blocked():
@@ -175,6 +199,10 @@ class ArchiveTree(QTreeWidget):
 
         with self._blocked():
             for name, full in dirs:
+                if self._archives_only:
+                    norm = os.path.normcase(full)
+                    if norm not in self._archive_dirs and not self._has_archive_here(full):
+                        continue
                 child = QTreeWidgetItem([f"📂 {name}"])
                 child.setData(TCOL, USER_ROLE, full)
                 child.setData(TCOL, KIND_ROLE, K_FS)

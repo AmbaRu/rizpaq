@@ -79,6 +79,26 @@ def _put_arc_node(tree: ArchiveTree, arc_path: str = "D:/x.zpaq") -> QTreeWidget
 
 
 class TestSubtreeIndex(unittest.TestCase):
+    def test_archives_only_hides_empty_folders(self):
+        with tempfile.TemporaryDirectory(prefix="tree_only_") as d:
+            root = Path(d)
+            (root / "empty").mkdir()
+            with_arc = root / "with_arc"
+            with_arc.mkdir()
+            (with_arc / "a.zpaq").write_bytes(b"x")
+
+            tree = _make_tree(self)
+            item = QTreeWidgetItem([str(root)])
+            item.setData(TCOL, USER_ROLE, str(root))
+            item.setData(TCOL, KIND_ROLE, K_FS)
+            tree.addTopLevelItem(item)
+            tree.set_archives_only(True, {str(with_arc)})
+            tree._fill(item)
+            names = " ".join(
+                item.child(i).text(0) for i in range(item.childCount()))
+            self.assertIn("with_arc", names)
+            self.assertNotIn("empty", names)
+
     def test_build_indexes_every_folder(self):
         tree = _make_tree(self)
         _put_arc_node(tree)

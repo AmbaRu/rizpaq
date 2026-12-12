@@ -65,12 +65,14 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QHBoxLayout,
     QPushButton,
     QVBoxLayout,
     QWidget,
 )
 
+from ui.config_bridge import _load_cfg
 from ui.i18n import tr
 from ui.profile_bridge import PROFILES, profile_title
 
@@ -117,6 +119,7 @@ class ProfileBar(QWidget):
 
     profile_changed = Signal(str)
     dashboard_requested = Signal()
+    archives_only_changed = Signal(bool)
 
     def __init__(self, host, parent=None):
         super().__init__(parent)
@@ -186,6 +189,19 @@ class ProfileBar(QWidget):
         actions_layout = QHBoxLayout(self._actions_row)
         actions_layout.setContentsMargins(0, 0, 0, 0)
         actions_layout.setSpacing(4)
+
+        self._archives_only_cb = QCheckBox(tr("tree.archives_only"), self._actions_row)
+        self._archives_only_cb.setObjectName("archiveTreeOnly")
+        self._archives_only_cb.setToolTip(tr("tip.tree_archives_only"))
+        self._archives_only_cb.setCursor(Qt.PointingHandCursor)
+        try:
+            self._archives_only_cb.setChecked(
+                bool(getattr(_load_cfg(), "tree_archives_only", False))
+            )
+        except Exception:
+            pass
+        self._archives_only_cb.toggled.connect(self.archives_only_changed.emit)
+        actions_layout.addWidget(self._archives_only_cb)
 
         self._action_buttons: list = []
         for label_key, tip_key, handler_name, applies_to in _ACTION_SPECS:
@@ -348,6 +364,11 @@ class ProfileBar(QWidget):
                                                              
         try:
             self._dashboard_button.setText(tr("profile.dashboard"))
+        except Exception:
+            pass
+        try:
+            self._archives_only_cb.setText(tr("tree.archives_only"))
+            self._archives_only_cb.setToolTip(tr("tip.tree_archives_only"))
         except Exception:
             pass
 

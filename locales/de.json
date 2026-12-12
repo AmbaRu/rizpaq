@@ -1076,6 +1076,8 @@
     "mount.letter_needs_admin": "Ein Laufwerksbuchstabe erfordert ein Administratorkonto. Wählen Sie einen Ordner oder melden Sie sich als Administrator an.",
     "mount.value_required": "Geben Sie eine Version oder einen Bereich für den gewählten Modus an.",
     "mount.downloading_winfsp": "WinFsp-Installer wird heruntergeladen…",
-    "mount.not_running": "Die Einhängung {path} ist nicht mehr aktiv — Eintrag entfernt."
+    "mount.not_running": "Die Einhängung {path} ist nicht mehr aktiv — Eintrag entfernt.",
+    "tree.archives_only": "Nur Archive",
+    "tip.tree_archives_only": "Im Baum nur Ordner anzeigen, die Archive enthalten (.zpaq, mehrteilige Masken, ZIP/7z/RAR). Andere Ordner werden ausgeblendet. Dateibaum und Knoten „Versionen“ innerhalb eines geöffneten Archivs bleiben sichtbar. Der Zustand wird in den Einstellungen gespeichert."
   }
 }

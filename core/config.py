@@ -127,6 +127,7 @@ class Settings:
                                                            
     catalog_roots: Optional[list] = None
     catalog_index_on_scan: bool = True
+    tree_archives_only: bool = False
                                                                  
                                    
     update_url: Optional[str] = None
@@ -481,6 +482,8 @@ def _from_dict(data: dict) -> Settings:
     s.catalog_roots = _coerce_str_list(data.get("catalog_roots"))
     s.catalog_index_on_scan = _coerce_bool(
         data.get("catalog_index_on_scan"), True)
+    s.tree_archives_only = _coerce_bool(
+        data.get("tree_archives_only"), False)
     s.update_url = _coerce_str(data.get("update_url"))
     s.update_check_enabled = _coerce_bool(
         data.get("update_check_enabled"), True)
