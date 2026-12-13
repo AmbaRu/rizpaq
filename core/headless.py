@@ -467,7 +467,7 @@ def _build_create_cmd(zpaq_bin, settings, srcs, dest, password):
     if checksize:
         cmd += ["-checksize", checksize]
     if settings.get("noonedrive"):
-        cmd.append("-noonedrive")
+        cmd.append("-onedrive")
     if settings.get("ignore"):
         cmd.append("-ignore")
     if settings.get("errorlog"):

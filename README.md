@@ -8,7 +8,7 @@ No console. No scripts. No setup: three engines — zpaqfranz, 7-Zip and PAR2 �
 
 <img width="1166" height="626" alt="Rizpaq main window" src="https://github.com/user-attachments/assets/1dca607d-cecc-477c-9f14-7ca6bf58d35f" />
 
-**Current release: 3.3.4** · Windows 10/11 · 12 languages · 6 themes · runs portable from a USB stick
+**Current release: 3.4.0** · Windows 10/11 · 12 languages · 6 themes · runs portable from a USB stick
 
 **New:** the Archiver's "Archives only" filter hides folders without archives; dashboard tiles now show job breakdowns and PAR2 state.
 
@@ -144,7 +144,7 @@ Rizpaq выводит всю мощь [zpaqfranz](https://github.com/fcorbelli/z
 
 Ни консоли, ни скриптов, ни установки: три движка — zpaqfranz, 7-Zip и PAR2 — уже внутри.
 
-**Текущая версия: 3.3.4** · Windows 10/11 · 12 языков · 6 тем · portable-режим с флешки
+**Текущая версия: 3.4.0** · Windows 10/11 · 12 языков · 6 тем · portable-режим с флешки
 
 **Новое:** в архиваторе появился фильтр «Только архивы», скрывающий папки без архивов; плитки дашборда показывают разбивку заданий и состояние PAR2.
 

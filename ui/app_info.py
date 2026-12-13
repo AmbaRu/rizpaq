@@ -3,7 +3,7 @@
 
 
 APP_NAME = "Rizpaq"
-APP_VERSION = "3.3.4"
+APP_VERSION = "3.4.0"
                                                                       
                                                                          
                                                           

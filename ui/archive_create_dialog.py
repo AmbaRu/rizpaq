@@ -84,7 +84,56 @@ from ui.i18n import tr
 from ui.par2_options import Par2OptionsWidget
 from ui.qt_compat import PASSWORD_ECHO
 
-LEVEL_ARGS = {"m0": ["-m0"], "m1": ["-m1"], "m2": ["-m2"], "m3": ["-m3"], "m4": ["-m4"], "m5": ["-m5"]}
+LEVEL_ARGS = {
+    "m0": ["-m0"], "m1": ["-m1"], "m2": ["-m2"], "m3": ["-m3"],
+    "m4": ["-m4"], "m5": ["-m5"], "m6": ["-m6"],
+    "m7": ["-m7"], "m8l": ["-m8l"], "m9": ["-m9"],
+    "fast": ["-fast"], "good": ["-good"], "xl": ["-xl"],
+}
+LEVEL_ITEMS = (
+    ("m0", "create.level_m0"),
+    ("m8l", "create.level_m8l"),
+    ("m1", "create.level_m1"),
+    ("fast", "create.level_fast"),
+    ("good", "create.level_good"),
+    ("xl", "create.level_xl"),
+    ("m2", "create.level_m2"),
+    ("m7", "create.level_m7"),
+    ("m3", "create.level_m3"),
+    ("m6", "create.level_m6"),
+    ("m4", "create.level_m4"),
+    ("m5", "create.level_m5"),
+    ("method", "create.level_method"),
+)
+DEFAULT_LEVEL_KEY = "m8l"
+LEVEL_SCALE = {
+    "m0": ("none", "veryfast"),
+    "fast": ("weak", "veryfast"),
+    "m1": ("weak", "veryfast"),
+    "m8l": ("weak", "veryfast"),
+    "xl": ("medium", "veryfast"),
+    "m2": ("medium", "medium"),
+    "good": ("medium", "veryfast"),
+    "m3": ("strong", "medium"),
+    "m7": ("strong", "medium"),
+    "m4": ("max", "slow"),
+    "m6": ("max", "slow"),
+    "m5": ("max", "veryslow"),
+}
+_LEVEL_LABELS = dict(LEVEL_ITEMS)
+
+
+def level_label(key):
+    base = tr(_LEVEL_LABELS.get(key, "create.level_m8l"))
+    scale = LEVEL_SCALE.get(key)
+    if not scale:
+        return base
+    ratio, speed = scale
+    suffix = tr("create.lvl_suffix").format(
+        ratio=tr(f"create.lvl_ratio_{ratio}"),
+        speed=tr(f"create.lvl_speed_{speed}"),
+    )
+    return f"{base} {suffix}"
 HASH_ARGS = {
     "crc32": "-crc32", "xxhash": "-xxhash", "sha1": "-sha1", "sha256": "-sha256",
     "xxh3": "-xxh3", "blake3": "-blake3", "sha3": "-sha3", "md5": "-md5",
@@ -355,12 +404,10 @@ class ArchiveCreateDialog(QDialog):
         gl.setSpacing(8)
 
         self._level_combo = QComboBox()
-        for k, t in [("m0", "create.level_m0"), ("m1", "create.level_m1"),
-                     ("m2", "create.level_m2"), ("m3", "create.level_m3"),
-                     ("m4", "create.level_m4"), ("m5", "create.level_m5"),
-                     ("method", "create.level_method")]:
-            self._level_combo.addItem(tr(t), k)
-        self._level_combo.setCurrentIndex(2)
+        for key, label_key in LEVEL_ITEMS:
+            self._level_combo.addItem(level_label(key), key)
+        self._level_combo.setCurrentIndex(
+            self._level_combo.findData(DEFAULT_LEVEL_KEY))
         self._level_combo.currentIndexChanged.connect(self._on_level_changed)
         self._level_combo.setToolTip(tr("tip.compression"))
         gl.addRow(tr("create.level"), self._level_combo)
@@ -984,11 +1031,7 @@ class ArchiveCreateDialog(QDialog):
             mp = s.get("method_params", {})
             ll = f"-method {build_method_string(**mp)}" if mp else "-method"
         else:
-            ll = {
-                "m0": tr("create.level_m0"), "m1": tr("create.level_m1"),
-                "m2": tr("create.level_m2"), "m3": tr("create.level_m3"),
-                "m4": tr("create.level_m4"), "m5": tr("create.level_m5"),
-            }.get(lk, tr("create.level_m2"))
+            ll = level_label(lk)
         rows.append((tr("create.level"), ll))
         rows.append((tr("create.hash"), s.get("hash_key") or tr("create.hash_default")))
         if s.get("comment"):
@@ -1038,7 +1081,7 @@ class ArchiveCreateDialog(QDialog):
         sources = self._get_sources()
         dest = self._dest_edit.text().strip()
         p1 = self._pwd_edit.text()
-        lk = self._level_combo.currentData() or "m2"
+        lk = self._level_combo.currentData() or DEFAULT_LEVEL_KEY
         hk = self._hash_combo.currentData() or ""
         comment = self._comment_edit.text().strip()
         only = _split_masks(self._only_edit.text())
@@ -1074,7 +1117,7 @@ class ArchiveCreateDialog(QDialog):
             mp = self._get_method_params()
             la = ["-method", build_method_string(**mp)]
         else:
-            la = LEVEL_ARGS.get(lk, ["-m2"])
+            la = LEVEL_ARGS.get(lk, ["-m8l"])
 
                                                                   
                                                                       
@@ -1150,7 +1193,7 @@ class ArchiveCreateDialog(QDialog):
         pw = s.get("password") or ""
         self._pwd_edit.setText(pw)
         self._pwd2_edit.setText(pw)
-        lk = s.get("level_key", "m2")
+        lk = s.get("level_key", DEFAULT_LEVEL_KEY)
         for i in range(self._level_combo.count()):
             if self._level_combo.itemData(i) == lk:
                 self._level_combo.setCurrentIndex(i)

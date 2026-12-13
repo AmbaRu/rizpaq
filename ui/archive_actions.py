@@ -245,7 +245,7 @@ from workers.extra_dests_worker import ExtraDestsWorker
 from workers.retention_worker import RetentionWorker
 
 from ui.archive_check_dialog import ArchiveCheckDialog
-from ui.archive_create_dialog import ArchiveCreateDialog
+from ui.archive_create_dialog import ArchiveCreateDialog, DEFAULT_LEVEL_KEY
 from ui.archive_done_dialog import ArchiveDoneDialog
 from ui.archive_info_dialog import ArchiveInfoDialog
 from ui.archive_progress_dialog import ArchiveProgressDialog
@@ -2449,7 +2449,7 @@ class ArchiveActionsMixin:
             "comment": work.get("comment") or "",
             "only_masks": list(work.get("only_masks") or []),
             "not_masks": list(work.get("not_masks") or []),
-            "level_key": "m2",
+            "level_key": DEFAULT_LEVEL_KEY,
             "task_log_mode": "short",
                                                                   
                                                
@@ -3480,7 +3480,7 @@ class ArchiveActionsMixin:
         if checksize:
             cmd += ["-checksize", checksize]
         if settings.get("noonedrive"):
-            cmd.append("-noonedrive")
+            cmd.append("-onedrive")
         if settings.get("ignore"):
             cmd.append("-ignore")
         if settings.get("errorlog"):
