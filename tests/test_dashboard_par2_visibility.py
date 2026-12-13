@@ -84,6 +84,13 @@ class TestTileDetails(unittest.TestCase):
             ("Без набора", True, False),
         ])
 
+    def test_status_column_uses_pill_delegate(self):
+        from PySide6.QtWidgets import QStyledItemDelegate
+
+        delegate = self.page._table.itemDelegateForColumn(2)
+        self.assertIsInstance(delegate, QStyledItemDelegate)
+        self.assertEqual(delegate.objectName(), "statusPill")
+
     def test_tile_details_are_filled(self):
         details = getattr(self.page, "_tile_details", {})
         self.assertTrue(details)

@@ -72,6 +72,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui import skins
 from ui.config_bridge import _load_cfg
 from ui.i18n import tr
 from ui.profile_bridge import PROFILES, profile_title
@@ -194,6 +195,20 @@ class ProfileBar(QWidget):
         self._archives_only_cb.setObjectName("archiveTreeOnly")
         self._archives_only_cb.setToolTip(tr("tip.tree_archives_only"))
         self._archives_only_cb.setCursor(Qt.PointingHandCursor)
+        self._archives_only_cb.setStyleSheet(f"""
+            QCheckBox#archiveTreeOnly {{
+                border: 1px solid {skins.color('ACCENT')};
+                background: {skins.color('ROW_HOVER')};
+                border-radius: 4px;
+                padding: 4px 8px;
+                color: {skins.color('TEXT_MAIN')};
+                font-weight: 600;
+            }}
+            QCheckBox#archiveTreeOnly::indicator {{
+                width: 12px;
+                height: 12px;
+            }}
+        """)
         try:
             self._archives_only_cb.setChecked(
                 bool(getattr(_load_cfg(), "tree_archives_only", False))

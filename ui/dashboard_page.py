@@ -55,7 +55,7 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import QUrl, Qt
-from PySide6.QtGui import QColor, QDesktopServices
+from PySide6.QtGui import QColor, QDesktopServices, QPainter
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QButtonGroup,
@@ -66,6 +66,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMessageBox,
     QPushButton,
+    QStyledItemDelegate,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -122,6 +123,29 @@ _TILE_SPECS = (
                                                   
 _DONUT_FILTER = {"ok": "ok", "error": "error", "busy": "busy",
                  "never": "never"}
+
+
+class _StatusPillDelegate(QStyledItemDelegate):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("statusPill")
+
+    def paint(self, painter, option, index):
+        text = str(index.data(Qt.DisplayRole) or "")
+        color = index.data(Qt.ForegroundRole)
+        if not isinstance(color, QColor):
+            color = QColor(skins.color("TEXT_MUTED"))
+        soft = QColor(color)
+        soft.setAlpha(48)
+        rect = option.rect.adjusted(6, 4, -6, -4)
+        painter.save()
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(soft)
+        painter.drawRoundedRect(rect, 8, 8)
+        painter.setPen(color)
+        painter.drawText(rect, Qt.AlignCenter, text)
+        painter.restore()
 
 
 def _status_color(token: Optional[str]) -> QColor:
@@ -703,6 +727,8 @@ class DashboardPage(QWidget):
         self._table.setSelectionMode(QAbstractItemView.SingleSelection)
         self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._table.setAlternatingRowColors(True)
+        self._table.setItemDelegateForColumn(
+            2, _StatusPillDelegate(self._table))
         self._table.verticalHeader().hide()
                                                                        
                                                                   

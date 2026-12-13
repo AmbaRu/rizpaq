@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from PySide6.QtWidgets import QApplication              
+from PySide6.QtWidgets import QApplication, QCheckBox              
 
 _APP = QApplication.instance() or QApplication([])
 from PySide6.QtGui import QFont
@@ -71,6 +71,15 @@ class _BarCase(unittest.TestCase):
     def _checked(bar) -> dict:
         return {code: btn.isChecked() for code, btn in bar._profile_buttons.items()}
 
+    def test_archives_only_checkbox_has_accent_style(self):
+        _host, bar = self._make()
+        box = bar.findChild(QCheckBox, "archiveTreeOnly")
+        self.assertIsNotNone(box)
+        style = box.styleSheet()
+        self.assertIn("QCheckBox#archiveTreeOnly", style)
+        self.assertIn("border-radius", style)
+        self.assertIn("border:", style)
+
     def test_archives_only_checkbox_has_tooltip_and_emits(self):
         from PySide6.QtWidgets import QCheckBox
 
@@ -80,6 +89,8 @@ class _BarCase(unittest.TestCase):
         self.assertTrue(box.toolTip())
         seen = []
         bar.archives_only_changed.connect(seen.append)
+        box.setChecked(False)
+        seen.clear()
         box.setChecked(True)
         self.assertEqual(seen, [True])
 
