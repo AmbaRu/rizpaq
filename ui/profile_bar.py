@@ -67,6 +67,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QHBoxLayout,
+    QLabel,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -241,11 +242,30 @@ class ProfileBar(QWidget):
             )
 
         actions_layout.addStretch(1)
+        self._backup_status_lbl = QLabel("", self._actions_row)
+        self._backup_status_lbl.setObjectName("backupStatusLabel")
+        self._backup_status_lbl.setStyleSheet(f"""
+            QLabel#backupStatusLabel {{
+                background: {skins.color('ROW_HOVER')};
+                border: 1px solid {skins.color('ACCENT')};
+                border-radius: 4px;
+                padding: 2px 8px;
+                color: {skins.color('TEXT_MAIN')};
+                font-weight: 600;
+            }}
+        """)
+        actions_layout.addWidget(self._backup_status_lbl)
         outer.addWidget(self._actions_row)
 
         self.rebuild()
 
                                                                            
+
+    def set_backup_status(self, text: str) -> None:
+        try:
+            self._backup_status_lbl.setText(str(text or ""))
+        except Exception:
+            pass
 
     def _current_profile(self) -> str:
         getter = getattr(self._host, "current_profile", None)

@@ -245,6 +245,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from core.next_run import minutes_until, parse_next_run
 from core.tasks import (
     ACTION_TEST,
     CONTAINER_NAME,
@@ -266,7 +267,13 @@ from ui.config_bridge import _merge_cfg
 from ui.i18n import tr
 from ui.presentation import format_schedule, format_size
 from ui.schedule_messages import schedule_error_detail
-from ui.qt_compat import CUSTOM_CONTEXT, HEADER_STRETCH, NO_EDIT
+from ui.qt_compat import (
+    CUSTOM_CONTEXT,
+    HEADER_STRETCH,
+    HEADER_TO_CONTENTS,
+    NO_EDIT,
+)
+from ui.status_pill import StatusPillDelegate
 
 
                                                                 
@@ -278,8 +285,8 @@ from ui.qt_compat import CUSTOM_CONTEXT, HEADER_STRETCH, NO_EDIT
 _STATUS_TOKENS = {
     JOB_STATUS_OK: "OK_GREEN",
     JOB_STATUS_ERROR: "WARN_ORANGE",
-    JOB_STATUS_BUSY: "BUSY_STEEL",
-    "never": "TEXT_MUTED_LIGHT",
+    JOB_STATUS_BUSY: "DIFF_CHANGED",
+    "never": "ACCENT",
     "read_error": "DIFF_REMOVED",
 }
 
@@ -410,7 +417,7 @@ class _ScheduleWorker(QThread):
 
 
 class BackupPage(QWidget):
-    pass
+    schedule_loaded = Signal()
 
 
 
@@ -540,11 +547,13 @@ class BackupPage(QWidget):
         tree = QTreeWidget(self)
         tree.setObjectName("backupTree")
         tree.setColumnCount(_COL_COUNT)
+        tree.setItemDelegateForColumn(4, StatusPillDelegate(tree))
         tree.setHeaderLabels(self._header_labels())
 
         header = tree.header()
         for col in range(_COL_COUNT):
             header.setSectionResizeMode(col, HEADER_STRETCH)
+        header.setSectionResizeMode(_COL_STATUS, HEADER_TO_CONTENTS)
         header.setStretchLastSection(False)
 
         tree.setEditTriggers(NO_EDIT)
@@ -759,6 +768,8 @@ class BackupPage(QWidget):
             self._tree.setUpdatesEnabled(True)
             return False
 
+        row_h = self._job_row_height()
+
                                                                 
         work_items: dict = {}
         work_count = 0
@@ -783,6 +794,7 @@ class BackupPage(QWidget):
                     continue
                 child = self._make_job_item(job, row.get("size"),
                                             work_id=work.get("id"))
+                child.setSizeHint(_COL_NAME, QSize(0, row_h))
                 parent.addChild(child)
 
                                                                         
@@ -795,6 +807,15 @@ class BackupPage(QWidget):
 
         self._tree.setUpdatesEnabled(True)
         return True
+
+    def _job_row_height(self) -> int:
+        probe = QPushButton(tr("backup.schedule_action"))
+        probe.setObjectName("backupScheduleLink")
+        probe.setFlat(True)
+        probe.ensurePolished()
+        height = probe.sizeHint().height()
+        probe.deleteLater()
+        return max(height, self._tree.fontMetrics().height() + 10)
 
     def _make_separator_item(self) -> QTreeWidgetItem:
         pass
@@ -1186,6 +1207,7 @@ class BackupPage(QWidget):
 
         try:
             self._schedule_info = dict(info or {})
+            self.schedule_loaded.emit()
 
             if not self.isVisible():
                 return
@@ -1233,7 +1255,11 @@ class BackupPage(QWidget):
         item.setText(_COL_NEXT_RUN, "")
 
         if scheduled and next_run:
-            item.setText(_COL_NEXT_RUN, str(next_run))
+            text = str(next_run)
+            minutes = minutes_until(parse_next_run(next_run))
+            if minutes:
+                text += " · " + tr("backup.next.in", n=minutes)
+            item.setText(_COL_NEXT_RUN, text)
             item.setTextAlignment(_COL_NEXT_RUN, Qt.AlignCenter)
             return
 

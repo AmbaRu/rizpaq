@@ -1078,6 +1078,12 @@
     "mount.downloading_winfsp": "Téléchargement de l'installateur WinFsp…",
     "mount.not_running": "Le montage {path} n'est plus actif — entrée supprimée.",
     "tree.archives_only": "Archives uniquement",
-    "tip.tree_archives_only": "Afficher dans l'arbre uniquement les dossiers contenant des archives (.zpaq, masques multiparties, ZIP/7z/RAR). Les autres dossiers sont masqués. L'arborescence des fichiers et le nœud «Versions» dans une archive ouverte restent visibles. L'état est enregistré dans les paramètres."
+    "tip.tree_archives_only": "Afficher dans l'arbre uniquement les dossiers contenant des archives (.zpaq, masques multiparties, ZIP/7z/RAR). Les autres dossiers sont masqués. L'arborescence des fichiers et le nœud «Versions» dans une archive ouverte restent visibles. L'état est enregistré dans les paramètres.",
+    "backup.next.in": "dans {n} min",
+    "status.running_backup": "Sauvegarde en cours : {title}",
+    "status.next_backup": "Prochaine sauvegarde : {title} dans {n} min",
+    "status.no_backup": "Aucune sauvegarde planifiée",
+    "status.zpaq_running": "zpaqfranz en cours ({n})",
+    "status.zpaq_busy": "zpaqfranz en cours ({n})"
   }
 }

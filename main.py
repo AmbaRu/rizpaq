@@ -446,9 +446,7 @@ def main():
     try:
         from core.temp_cleanup import cleanup_stale_temp
 
-        _stale = cleanup_stale_temp()
-        if _stale:
-            print(f"Rizpaq: cleaned {len(_stale)} stale temp dir(s)")
+        cleanup_stale_temp()
     except Exception:
         pass
 

@@ -1078,6 +1078,12 @@
     "mount.downloading_winfsp": "Downloading the WinFsp installer…",
     "mount.not_running": "The mount at {path} is no longer active — entry removed.",
     "tree.archives_only": "Archives only",
-    "tip.tree_archives_only": "Show only folders that contain archives (.zpaq, multipart masks, ZIP/7z/RAR) in the tree. Other folders are hidden. The file tree and the Versions node inside an opened archive stay visible. The checkbox state is saved in settings."
+    "tip.tree_archives_only": "Show only folders that contain archives (.zpaq, multipart masks, ZIP/7z/RAR) in the tree. Other folders are hidden. The file tree and the Versions node inside an opened archive stay visible. The checkbox state is saved in settings.",
+    "backup.next.in": "in {n} min",
+    "status.running_backup": "Backup running: {title}",
+    "status.next_backup": "Next backup: {title} in {n} min",
+    "status.no_backup": "No scheduled backups",
+    "status.zpaq_running": "zpaqfranz is running ({n})",
+    "status.zpaq_busy": "zpaqfranz is running ({n})"
   }
 }

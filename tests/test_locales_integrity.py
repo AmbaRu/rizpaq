@@ -64,7 +64,9 @@ LOCALES = ROOT / "locales"
                                                           
                                                              
                                                        
-ALL_LANGS = ("de", "en", "es", "fr", "it", "ja", "pl", "pt", "ru", "zh")
+ALL_LANGS = (
+    "de", "en", "es", "fr", "it", "ja", "ko", "pl", "pt", "ru", "tr", "zh",
+)
 
                                                                    
                                                             
@@ -469,6 +471,29 @@ class TestBrokenLanguageFallsBackToEnglish(unittest.TestCase):
         self.assertEqual(tr("menu.file.exit"), "EXIT")
                                                                               
         self.assertNotEqual(tr("status.cancel_none"), "status.cancel_none")
+
+
+class TestPortugueseIsBrazilian(unittest.TestCase):
+    def _strings(self, code):
+        return json.loads(
+            (LOCALES / (code + ".json")).read_text(encoding="utf-8")
+        )
+
+    def test_metadata_names_the_region(self):
+        meta = self._strings("pt")["_meta"]
+        self.assertEqual(meta["code"], "pt")
+        self.assertIn("Brasil", meta["name"])
+
+    def test_brazilian_vocabulary_used(self):
+        strings = self._strings("pt")["strings"]
+        self.assertEqual(strings["menu.file"], "Arquivo")
+        joined = " ".join(strings.values()).lower()
+        self.assertNotIn("ficheiro", joined)
+        self.assertNotIn("ecrã", joined)
+
+    def test_new_languages_are_labelled(self):
+        self.assertEqual(self._strings("tr")["_meta"]["name"], "Türkçe")
+        self.assertEqual(self._strings("ko")["_meta"]["name"], "한국어")
 
 
 if __name__ == "__main__":

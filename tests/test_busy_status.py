@@ -371,7 +371,7 @@ class TestStatusDisplay(unittest.TestCase):
                                                                       
                                                                       
         self.assertEqual(text, "backup.status.busy")
-        self.assertEqual(token, "BUSY_STEEL")
+        self.assertEqual(token, "DIFF_CHANGED")
 
     def test_ok_text_and_token(self):
         text, token = self._text_and_token(JOB_STATUS_OK)
@@ -387,7 +387,7 @@ class TestStatusDisplay(unittest.TestCase):
         pass
         text, token = self._text_and_token(None)
         self.assertEqual(text, "backup.status.never")
-        self.assertEqual(token, "TEXT_MUTED_LIGHT")
+        self.assertEqual(token, "ACCENT")
 
     def test_busy_token_differs_from_error(self):
         pass

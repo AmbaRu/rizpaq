@@ -1,4 +1,3 @@
-# -*- mode: python ; coding: utf-8 -*-
 """
 Сборка Rizpaq через PyInstaller в режиме onedir.
 
@@ -49,28 +48,17 @@ if seven_zip_exe.exists():
 if seven_zip_dll.exists():
     datas.append((str(seven_zip_dll), "."))
 
-# par2.exe — движок создания и проверки наборов восстановления (2.6.0).
-# Кладётся тем же способом, что и остальные движки. Если файла нет,
-# сборка не падает: PAR2 просто не найдётся при работе, и набор не
-# создастся — об этом сообщает core.par2_ops.find_par2.
 if par2_exe.exists():
     datas.append((str(par2_exe), "."))
 
 if locales_path.is_dir():
     datas.append((str(locales_path), "locales"))
 
-# Руководство пользователя: HTML-файлы doc/<lang>/ кладутся в
-# _internal/help/<lang>/. Программа ищет их там при старте (см.
-# core/help_docs.py); если папки нет, открывается онлайн-версия
-# https://rizpaq.ru/help/<lang>/. Подробности — в doc/BUILD.md.
 for _lang in ("ru", "en"):
     _help_dir = root / "doc" / _lang
     if _help_dir.is_dir() and (_help_dir / "index.html").is_file():
         datas.append((str(_help_dir), f"help/{_lang}"))
 
-# Справочник команд zpaqfranz — локальный поиск без сети.
-# Кладём рядом с HTML-руководством: core/zpaq_help.py ищет эти файлы
-# в _internal/help/ в собранной программе и в doc/ при запуске из проекта.
 for _ref_name in ("zpaqfranz-commands.md", "zpaqfranz-help-builtin-ru.txt"):
     _ref_path = root / "doc" / _ref_name
     if _ref_path.is_file():
@@ -81,16 +69,27 @@ a = Analysis(
     pathex=[str(root)],
     binaries=[],
     datas=datas,
-    # Явные импорты для модулей, которые PyInstaller мог бы не заметить.
-    # sqlite3 используется в core/archive_index.py — кэш метаданных
-    # архивов (2.3.0). Стандартный `import sqlite3` PyInstaller видит,
-    # но фиксируем его явно, чтобы связь не потерялась при рефакторинге.
     hiddenimports=["sqlite3"],
     hookspath=[],
     runtime_hooks=[],
     excludes=[],
     noarchive=False,
 )
+
+_DROP_QT_DLLS = {
+    "qt6qml.dll",
+    "qt6qmlmeta.dll",
+    "qt6qmlmodels.dll",
+    "qt6qmlworkerscript.dll",
+    "qt6quick.dll",
+    "qt6pdf.dll",
+    "qt6virtualkeyboard.dll",
+}
+
+a.binaries = [
+    entry for entry in a.binaries
+    if Path(entry[0]).name.lower() not in _DROP_QT_DLLS
+]
 
 pyz = PYZ(a.pure)
 

@@ -75,6 +75,11 @@ except AttributeError:
     HEADER_STRETCH = QHeaderView.Stretch
 
 try:
+    HEADER_TO_CONTENTS = QHeaderView.ResizeMode.ResizeToContents
+except AttributeError:
+    HEADER_TO_CONTENTS = QHeaderView.ResizeToContents
+
+try:
     SELECT_ROWS = QAbstractItemView.SelectionBehavior.SelectRows
 except AttributeError:
     SELECT_ROWS = QAbstractItemView.SelectRows

@@ -26,6 +26,8 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from ui import i18n
+
 from PySide6.QtWidgets import QApplication              
 
 _APP = QApplication.instance() or QApplication([])
@@ -190,9 +192,9 @@ class TestWorkerReportsKey(unittest.TestCase):
 
 
 class TestLocaleKey(unittest.TestCase):
-    def test_key_exists_in_all_ten_locales(self):
+    def test_key_exists_in_all_locales(self):
         files = sorted((ROOT / "locales").glob("*.json"))
-        self.assertEqual(len(files), 10)
+        self.assertEqual({path.stem for path in files}, set(i18n.LANGUAGES))
         for path in files:
             data = json.loads(path.read_text(encoding="utf-8"))
             value = data.get("strings", {}).get(

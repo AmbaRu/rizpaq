@@ -36,7 +36,8 @@ from ui.update_dialog import UpdateDialog
 from core import config as config_mod              
 from core import updater              
 
-ALL_LANGS = ("en", "ru", "it", "de", "fr", "es", "zh", "pt", "ja", "pl")
+ALL_LANGS = ("en", "ru", "it", "de", "fr", "es", "zh", "pt", "ja", "pl",
+             "tr", "ko")
 
 
                                                                             

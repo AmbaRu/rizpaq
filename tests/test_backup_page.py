@@ -550,6 +550,125 @@ class TestJobIcons(_TmpMixin):
         self.assertNotEqual(text_backup[0], text_check[0])
 
 
+class TestStatusPill(_TmpMixin):
+    def test_status_column_has_pill_delegate(self):
+        from ui.status_pill import StatusPillDelegate
+
+        page, _ = self.make_page()
+        delegate = page._tree.itemDelegateForColumn(4)
+        self.assertIsInstance(delegate, StatusPillDelegate)
+        self.assertEqual(delegate.objectName(), "statusPill")
+
+    def test_status_column_is_sized_by_content(self):
+        from PySide6.QtGui import QFontMetrics
+
+        from ui.qt_compat import HEADER_TO_CONTENTS
+        from ui.status_pill import PAD_X
+
+        page, _ = self.make_page(works=[{
+            "work_title": "W",
+            "jobs": [{"title": "J", "action": "backup", "last_status": "ok"}],
+        }])
+        tree = page._tree
+        self.assertEqual(
+            tree.header().sectionResizeMode(4), HEADER_TO_CONTENTS
+        )
+        text = tree.topLevelItem(0).child(0).text(_COL_STATUS)
+        natural = QFontMetrics(tree.font()).horizontalAdvance(text) + PAD_X * 2
+        self.assertGreaterEqual(tree.columnWidth(4), natural)
+
+    def test_status_pill_width_does_not_depend_on_window_size(self):
+        page, _ = self.make_page(works=[{
+            "work_title": "W",
+            "jobs": [{"title": "J", "action": "backup", "last_status": "ok"}],
+        }])
+        page.resize(1320, 820)
+        page.show()
+        _APP.processEvents()
+        wide = page._tree.columnWidth(4)
+        page.resize(720, 600)
+        _APP.processEvents()
+        self.assertEqual(page._tree.columnWidth(4), wide)
+
+    def test_job_rows_reserve_schedule_link_height(self):
+        page, _ = self.make_page(works=[{
+            "work_title": "W",
+            "jobs": [
+                {"title": "J1", "action": "backup"},
+                {"title": "J2", "action": "backup"},
+            ],
+        }])
+        work_item = _top_level_work_items(page)[0]
+        heights = {work_item.child(i).sizeHint(0).height()
+                   for i in range(work_item.childCount())}
+        self.assertEqual(len(heights), 1, "все строки заданий одной высоты")
+        from PySide6.QtGui import QFontMetrics
+        least = QFontMetrics(page._tree.font()).height() + 10
+        self.assertGreaterEqual(heights.pop(), least)
+
+    def test_reserved_row_height_fits_status_pill(self):
+        from PySide6.QtGui import QFontMetrics
+
+        from ui.status_pill import PAD_Y
+
+        page, _ = self.make_page(works=[{
+            "work_title": "W",
+            "jobs": [{"title": "J", "action": "backup", "last_status": "ok"}],
+        }])
+        item = _top_level_work_items(page)[0].child(0)
+        row_h = item.sizeHint(0).height()
+        self.assertGreaterEqual(
+            row_h,
+            QFontMetrics(page._tree.font()).height() + PAD_Y * 2 + 4,
+        )
+
+    def test_schedule_loaded_signal(self):
+        page, _ = self.make_page()
+        seen = []
+        page.schedule_loaded.connect(lambda: seen.append(True))
+        page._apply_schedule({"j1": {"sched_status": "Ready"}})
+        self.assertEqual(seen, [True])
+
+    def test_status_colors_are_colored(self):
+        from ui import skins
+        from ui.backup_page import _STATUS_TOKENS, _status_color
+
+        self.assertEqual(_STATUS_TOKENS["busy"], "DIFF_CHANGED")
+        self.assertEqual(_STATUS_TOKENS["never"], "ACCENT")
+        self.assertEqual(
+            _status_color(_STATUS_TOKENS["busy"]).name().lower(),
+            skins.color("DIFF_CHANGED").lower(),
+        )
+
+
+class TestNextRunHint(_TmpMixin):
+    def test_future_run_shows_minutes(self):
+        from datetime import datetime, timedelta
+
+        page, _ = self.make_page(works=[
+            {"work_title": "W", "jobs": [{"title": "j"}]},
+        ])
+        item = _top_level_work_items(page)[0].child(0)
+        future = (datetime.now() + timedelta(minutes=12)).strftime(
+            "%Y-%m-%d %H:%M")
+        page._set_schedule_cell(item, True, future, "j")
+        self.assertIn("через", item.text(_COL_NEXT_RUN))
+
+    def test_future_run_stays_on_one_line(self):
+        from datetime import datetime, timedelta
+
+        page, _ = self.make_page(works=[
+            {"work_title": "W", "jobs": [{"title": "j"}]},
+        ])
+        item = _top_level_work_items(page)[0].child(0)
+        future = (datetime.now() + timedelta(minutes=12)).strftime(
+            "%Y-%m-%d %H:%M")
+        page._set_schedule_cell(item, True, future, "j")
+        text = item.text(_COL_NEXT_RUN)
+        self.assertNotIn("\n", text)
+        self.assertIn(" · ", text)
+
+
 class TestScheduleColumn(_TmpMixin):
     pass
 

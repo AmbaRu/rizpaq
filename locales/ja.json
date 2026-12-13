@@ -1078,6 +1078,12 @@
     "mount.downloading_winfsp": "WinFsp インストーラーをダウンロードしています…",
     "mount.not_running": "{path} のマウントは既にアクティブではありません — 登録を削除しました。",
     "tree.archives_only": "アーカイブのみ",
-    "tip.tree_archives_only": "アーカイブ（.zpaq、複数ボリューム、ZIP/7z/RAR）を含むフォルダーのみをツリーに表示します。他のフォルダーは非表示になります。開いたアーカイブ内のファイルツリーと「バージョン」ノードはそのまま表示されます。設定に状態が保存されます。"
+    "tip.tree_archives_only": "アーカイブ（.zpaq、複数ボリューム、ZIP/7z/RAR）を含むフォルダーのみをツリーに表示します。他のフォルダーは非表示になります。開いたアーカイブ内のファイルツリーと「バージョン」ノードはそのまま表示されます。設定に状態が保存されます。",
+    "backup.next.in": "{n} 分後",
+    "status.running_backup": "バックアップ実行中: {title}",
+    "status.next_backup": "次のバックアップ: {title}、{n} 分後",
+    "status.no_backup": "予定されたバックアップはありません",
+    "status.zpaq_running": "zpaqfranz 実行中 ({n})",
+    "status.zpaq_busy": "zpaqfranz 実行中 ({n})"
   }
 }

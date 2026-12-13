@@ -50,7 +50,7 @@ class TestMatchLanguage(unittest.TestCase):
         cases = {
             "de_DE": "de", "ru_RU": "ru", "en_US": "en", "it_IT": "it",
             "fr_FR": "fr", "es_ES": "es", "pt_BR": "pt", "ja_JP": "ja",
-            "pl_PL": "pl", "zh_CN": "zh",
+            "pl_PL": "pl", "zh_CN": "zh", "tr_TR": "tr", "ko_KR": "ko",
         }
         for tag, want in cases.items():
             with self.subTest(tag=tag):
@@ -79,6 +79,8 @@ class TestMatchLanguage(unittest.TestCase):
         self.assertEqual(i18n._match_language("deu_DE", self.A), "de")
         self.assertEqual(i18n._match_language("fra_FR", self.A), "fr")
         self.assertEqual(i18n._match_language("zho_CN", self.A), "zh")
+        self.assertEqual(i18n._match_language("tur_TR", self.A), "tr")
+        self.assertEqual(i18n._match_language("kor_KR", self.A), "ko")
 
     def test_bare_code(self):
         self.assertEqual(i18n._match_language("de", self.A), "de")
@@ -93,7 +95,8 @@ class TestMatchLanguage(unittest.TestCase):
 
         for tag in ("German_Germany", "French_France", "Russian_Russia",
                     "Spanish_Spain", "Italian_Italy", "Portuguese_Brazil",
-                    "Japanese_Japan", "Polish_Poland", "Chinese_China"):
+                    "Japanese_Japan", "Polish_Poland", "Chinese_China",
+                    "Turkish_Turkey", "Korean_Korea"):
             with self.subTest(tag=tag):
                 self.assertIsNone(
                     i18n._match_language(tag, self.A),
@@ -131,12 +134,12 @@ class TestMatchLanguage(unittest.TestCase):
 class TestDetectLanguage(unittest.TestCase):
     pass
 
-    def test_all_ten_languages_detected(self):
+    def test_all_supported_languages_detected(self):
         pass
         cases = {
             "de_DE": "de", "fr_FR": "fr", "es_ES": "es", "it_IT": "it",
             "pt_BR": "pt", "ja_JP": "ja", "pl_PL": "pl", "zh_CN": "zh",
-            "ru_RU": "ru", "en_US": "en",
+            "ru_RU": "ru", "en_US": "en", "tr_TR": "tr", "ko_KR": "ko",
         }
         for tag, want in cases.items():
             with self.subTest(locale=tag):

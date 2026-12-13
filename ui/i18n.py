@@ -37,7 +37,7 @@ load_errors: dict = {}
 _ISO639_2 = {
     "eng": "en", "rus": "ru", "ita": "it", "deu": "de", "ger": "de",
     "fra": "fr", "fre": "fr", "spa": "es", "zho": "zh", "chi": "zh",
-    "por": "pt", "jpn": "ja", "pol": "pl",
+    "por": "pt", "jpn": "ja", "pol": "pl", "tur": "tr", "kor": "ko",
 }
 
                                                             
@@ -49,9 +49,11 @@ LANGUAGES = {
     "fr": "Français",
     "es": "Español",
     "zh": "中文",
-    "pt": "Português",
+    "pt": "Português (Brasil)",
     "ja": "日本語",
     "pl": "Polski",
+    "tr": "Türkçe",
+    "ko": "한국어",
 }
 
                                                      

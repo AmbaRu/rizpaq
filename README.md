@@ -8,7 +8,7 @@ No console. No scripts. No setup: three engines — zpaqfranz, 7-Zip and PAR2 �
 
 <img width="1166" height="626" alt="Rizpaq main window" src="https://github.com/user-attachments/assets/1dca607d-cecc-477c-9f14-7ca6bf58d35f" />
 
-**Current release: 3.3.3** · Windows 10/11 · 10 languages · 6 themes · runs portable from a USB stick
+**Current release: 3.3.4** · Windows 10/11 · 12 languages · 6 themes · runs portable from a USB stick
 
 **New:** the Archiver's "Archives only" filter hides folders without archives; dashboard tiles now show job breakdowns and PAR2 state.
 
@@ -130,7 +130,7 @@ Switch instantly from the top bar or **Settings → Profile** — nothing you we
 ## Requirements & languages
 
 - Windows 10 or 11. No external dependencies.
-- Interface: English, Русский, Italiano, Deutsch, Français, Español, 中文, Português, 日本語, Polski. Add any other language with a `locales/<code>.json` file — no rebuild needed.
+- Interface: English, Русский, Italiano, Deutsch, Français, Español, 中文, Português (Brasil), 日本語, Polski, Türkçe, 한국어. Add any other language with a `locales/<code>.json` file — no rebuild needed.
 - Portable mode: create an empty `portable.txt` next to `Rizpaq.exe` and all settings, passwords, tasks and languages travel with the app.
 - Updates: a daily background check against a signed manifest; one-click install that preserves your settings and rolls back on failure.
 
@@ -144,7 +144,7 @@ Rizpaq выводит всю мощь [zpaqfranz](https://github.com/fcorbelli/z
 
 Ни консоли, ни скриптов, ни установки: три движка — zpaqfranz, 7-Zip и PAR2 — уже внутри.
 
-**Текущая версия: 3.3.3** · Windows 10/11 · 10 языков · 6 тем · portable-режим с флешки
+**Текущая версия: 3.3.4** · Windows 10/11 · 12 языков · 6 тем · portable-режим с флешки
 
 **Новое:** в архиваторе появился фильтр «Только архивы», скрывающий папки без архивов; плитки дашборда показывают разбивку заданий и состояние PAR2.
 
@@ -266,6 +266,6 @@ Rizpaq делает эту историю видимой: открыл архи�
 ## Требования и языки
 
 - Windows 10 или 11. Никаких внешних зависимостей.
-- Языки интерфейса: English, Русский, Italiano, Deutsch, Français, Español, 中文, Português, 日本語, Polski. Свой язык добавляется файлом `locales/<код>.json` без пересборки.
+- Языки интерфейса: English, Русский, Italiano, Deutsch, Français, Español, 中文, Português (Brasil), 日本語, Polski, Türkçe, 한국어. Свой язык добавляется файлом `locales/<код>.json` без пересборки.
 - Portable-режим: создайте пустой `portable.txt` рядом с `Rizpaq.exe` — настройки, пароли, задачи и языки поедут вместе с программой.
 - Обновления: тихая проверка раз в сутки по манифесту и установка в один клик с сохранением настроек и откатом при ошибке.

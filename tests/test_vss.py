@@ -23,6 +23,7 @@ from core import headless as H
 from core import tasks as T
 from core import vss
 from core.headless import _build_create_cmd
+from ui import i18n
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -121,9 +122,9 @@ class TestLocaleKeys(unittest.TestCase):
             "create.vss_longpath_skipped",
         )
 
-    def test_longpath_warning_key_in_all_ten_locales(self):
+    def test_longpath_warning_key_in_all_locales(self):
         files = sorted((ROOT / "locales").glob("*.json"))
-        self.assertEqual(len(files), 10)
+        self.assertEqual({path.stem for path in files}, set(i18n.LANGUAGES))
         for path in files:
             data = json.loads(path.read_text(encoding="utf-8"))
             self.assertTrue(

@@ -85,11 +85,27 @@ class TestTileDetails(unittest.TestCase):
         ])
 
     def test_status_column_uses_pill_delegate(self):
-        from PySide6.QtWidgets import QStyledItemDelegate
+        from ui.status_pill import StatusPillDelegate
 
         delegate = self.page._table.itemDelegateForColumn(2)
-        self.assertIsInstance(delegate, QStyledItemDelegate)
+        self.assertIsInstance(delegate, StatusPillDelegate)
         self.assertEqual(delegate.objectName(), "statusPill")
+
+    def test_status_colors_are_not_gray(self):
+        from ui import skins
+        from ui.dashboard_page import _status_color
+
+        self.assertEqual(
+            _status_color("busy").name().lower(),
+            skins.color("DIFF_CHANGED").lower(),
+        )
+        self.assertEqual(
+            _status_color("never").name().lower(),
+            skins.color("ACCENT").lower(),
+        )
+
+    def test_no_duplicate_next_backup_card(self):
+        self.assertFalse(hasattr(self.page, "_next_backup_lbl"))
 
     def test_tile_details_are_filled(self):
         details = getattr(self.page, "_tile_details", {})

@@ -12,9 +12,11 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from core import temp_cleanup
 from core.temp_cleanup import (
     TEMP_PREFIXES,
     cleanup_stale_temp,
@@ -127,6 +129,25 @@ class TestCleanupStaleTemp(unittest.TestCase):
             max_age=3600, temp_root=str(self.root / "does_not_exist")
         )
         self.assertEqual(removed, [])
+
+    def test_only_matching_names_are_inspected(self):
+        for i in range(50):
+            self._make(f"unrelated_{i}")
+        matching = self._make("rizpaq_open_one")
+
+        seen = []
+        real = temp_cleanup._is_owned_temp_dir
+
+        def spy(path, root, prefixes):
+            seen.append(path.name)
+            return real(path, root, prefixes)
+
+        with mock.patch.object(
+            temp_cleanup, "_is_owned_temp_dir", side_effect=spy
+        ):
+            cleanup_stale_temp(temp_root=str(self.root))
+
+        self.assertEqual(seen, [matching.name])
 
     def test_real_temp_dir_used_by_default(self):
         pass

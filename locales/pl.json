@@ -1078,6 +1078,12 @@
     "mount.downloading_winfsp": "Pobieranie instalatora WinFsp…",
     "mount.not_running": "Montowanie {path} nie jest już aktywne — wpis usunięty.",
     "tree.archives_only": "Tylko archiwa",
-    "tip.tree_archives_only": "W drzewie pokazuj tylko foldery zawierające archiwa (.zpaq, maski wielotomowe, ZIP/7z/RAR). Pozostałe foldery są ukryte. Drzewo plików i węzeł „Wersje” wewnątrz otwartego archiwum pozostają widoczne. Stan jest zapisywany w ustawieniach."
+    "tip.tree_archives_only": "W drzewie pokazuj tylko foldery zawierające archiwa (.zpaq, maski wielotomowe, ZIP/7z/RAR). Pozostałe foldery są ukryte. Drzewo plików i węzeł „Wersje” wewnątrz otwartego archiwum pozostają widoczne. Stan jest zapisywany w ustawieniach.",
+    "backup.next.in": "za {n} min",
+    "status.running_backup": "Trwa backup: {title}",
+    "status.next_backup": "Następny backup: {title} za {n} min",
+    "status.no_backup": "Brak zaplanowanych backupów",
+    "status.zpaq_running": "zpaqfranz działa ({n})",
+    "status.zpaq_busy": "zpaqfranz działa ({n})"
   }
 }

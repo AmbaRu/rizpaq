@@ -71,6 +71,27 @@ class _BarCase(unittest.TestCase):
     def _checked(bar) -> dict:
         return {code: btn.isChecked() for code, btn in bar._profile_buttons.items()}
 
+    def test_backup_status_label_exists(self):
+        from PySide6.QtWidgets import QLabel
+
+        _host, bar = self._make()
+        label = bar.findChild(QLabel, "backupStatusLabel")
+        self.assertIsNotNone(label)
+
+    def test_backup_status_label_updates(self):
+        from PySide6.QtWidgets import QLabel
+
+        host, bar = self._make()
+
+        class _Backup:
+            _container = {"works": []}
+            _schedule_info = {}
+
+        host.backup_page = _Backup()
+        bar.set_backup_status("Следующий бэкап: X через 5 мин")
+        label = bar.findChild(QLabel, "backupStatusLabel")
+        self.assertEqual(label.text(), "Следующий бэкап: X через 5 мин")
+
     def test_archives_only_checkbox_has_accent_style(self):
         _host, bar = self._make()
         box = bar.findChild(QCheckBox, "archiveTreeOnly")

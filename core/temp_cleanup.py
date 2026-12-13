@@ -136,6 +136,9 @@ def cleanup_stale_temp(
 
         for entry in root.iterdir():
             try:
+                if not entry.name.startswith(pref):
+                    continue
+
                 if not entry.is_dir():
                     continue
 

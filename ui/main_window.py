@@ -221,6 +221,10 @@ class MainWindow(
         self._lang_group = None
 
         self._create_ui()
+        self._backup_status_timer = QTimer(self)
+        self._backup_status_timer.setInterval(2000)
+        self._backup_status_timer.timeout.connect(self._update_backup_status)
+        self._backup_status_timer.start()
         self._setup_drag_drop()
         self._setup_tree_context_menu()
 
@@ -250,6 +254,12 @@ class MainWindow(
                 )
             except Exception:
                 pass
+            page = getattr(self, "backup_page", None)
+            if page is not None:
+                try:
+                    page.schedule_loaded.connect(self._update_backup_status)
+                except Exception:
+                    pass
 
                                                                  
                                                                 
@@ -312,8 +322,7 @@ class MainWindow(
         self._busy_timer.setInterval(350)
         self._busy_timer.timeout.connect(self._tick_busy)
 
-        self._verify_zpaq()
-        self._verify_7z()
+        QTimer.singleShot(0, self._verify_engines)
 
         start = Path.home()
         try:
@@ -326,6 +335,10 @@ class MainWindow(
         self._show_fs(start)
 
                                                                      
+
+    def _verify_engines(self):
+        self._verify_zpaq()
+        self._verify_7z()
 
     def _choose_profile_on_first_run(self) -> None:
         pass
@@ -395,6 +408,20 @@ class MainWindow(
 
 
         self._switch_main_page("dashboard")
+
+    def _update_backup_status(self):
+        from ui.backup_summary import backup_summary
+
+        page = getattr(self, "backup_page", None)
+        bar = getattr(self, "profile_bar", None)
+        if page is None or bar is None:
+            return
+        text = backup_summary(
+            getattr(page, "_container", {}) or {},
+            getattr(page, "_schedule_info", {}) or {},
+            busy=len(self._running_workers()),
+        )
+        bar.set_backup_status(text)
 
     def _on_archives_only_changed(self, enabled):
         from core import archive_index, config as config_mod
