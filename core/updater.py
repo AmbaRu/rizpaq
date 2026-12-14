@@ -45,6 +45,7 @@ import hashlib
 import os
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -131,6 +132,62 @@ def _https(url: str, what: str) -> str:
     return u
 
 
+CA_BUNDLE_NAME = Path("certifi") / "cacert.pem"
+
+
+def _ca_bundle_path() -> Optional[Path]:
+    candidates = []
+    if getattr(sys, "frozen", False):
+        base = Path(sys.executable).resolve().parent
+        internal = base / APP_INTERNAL
+        candidates.extend((
+            internal / CA_BUNDLE_NAME,
+            base / CA_BUNDLE_NAME,
+            Path(getattr(sys, "_MEIPASS", internal)) / CA_BUNDLE_NAME,
+        ))
+    else:
+        try:
+            import certifi
+            candidates.append(Path(certifi.where()))
+        except Exception:
+            pass
+    for candidate in candidates:
+        try:
+            if candidate.is_file():
+                return candidate
+        except OSError:
+            continue
+    return None
+
+
+def _ssl_context():
+    context = ssl.create_default_context()
+    cafile = _ca_bundle_path()
+    if cafile is not None:
+        try:
+            context.load_verify_locations(cafile=str(cafile))
+        except (OSError, ValueError):
+            pass
+    return context
+
+
+def _urlopen(request, timeout: int = DEFAULT_TIMEOUT):
+    return urllib.request.urlopen(
+        request, timeout=timeout, context=_ssl_context()
+    )
+
+
+def _network_error(exc: Exception) -> str:
+    text = f"{type(exc).__name__}: {exc}"
+    lowered = text.lower()
+    if ("certificate_verify_failed" in lowered
+            or "unable to get local issuer" in lowered
+            or "certificate verify failed" in lowered):
+        text += (" (CA trust problem: set SSL_CERT_FILE to your proxy "
+                 "root certificate)")
+    return text
+
+
 def parse_manifest(data) -> dict:
     pass
 
@@ -197,7 +254,7 @@ def fetch_manifest(url: Optional[str] = None,
 
 
     target = _https(url or DEFAULT_MANIFEST_URL, "manifest url")
-    open_func = opener or urllib.request.urlopen
+    open_func = opener or _urlopen
     request = urllib.request.Request(target, headers={"User-Agent": USER_AGENT})
 
     try:
@@ -211,7 +268,7 @@ def fetch_manifest(url: Optional[str] = None,
     except UpdateError:
         raise
     except Exception as exc:
-        raise UpdateError(f"{type(exc).__name__}: {exc}") from exc
+        raise UpdateError(_network_error(exc)) from exc
 
     if len(raw) > MAX_MANIFEST_BYTES:
         raise UpdateError("manifest is too large")
@@ -272,7 +329,7 @@ def download_update(info: dict, dest_dir, progress: Optional[Callable] = None,
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / _archive_name(url)
 
-    open_func = opener or urllib.request.urlopen
+    open_func = opener or _urlopen
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
 
     try:
@@ -324,7 +381,7 @@ def download_update(info: dict, dest_dir, progress: Optional[Callable] = None,
             dest.unlink()
         except OSError:
             pass
-        raise UpdateError(f"{type(exc).__name__}: {exc}") from exc
+        raise UpdateError(_network_error(exc)) from exc
 
     expected = str(info.get("sha256") or "")
     if expected and not verify_sha256(dest, expected):
@@ -613,4 +670,4 @@ def launch_updater(script_path) -> None:
                                                                         
         )
     except Exception as exc:
-        raise UpdateError(f"{type(exc).__name__}: {exc}") from exc
+        raise UpdateError(_network_error(exc)) from exc

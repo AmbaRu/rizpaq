@@ -54,6 +54,14 @@ if par2_exe.exists():
 if locales_path.is_dir():
     datas.append((str(locales_path), "locales"))
 
+try:
+    import certifi
+    _ca_path = Path(certifi.where())
+    if _ca_path.is_file():
+        datas.append((str(_ca_path), "certifi"))
+except Exception:
+    pass
+
 for _lang in ("ru", "en"):
     _help_dir = root / "doc" / _lang
     if _help_dir.is_dir() and (_help_dir / "index.html").is_file():
