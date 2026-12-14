@@ -6,33 +6,32 @@ Rizpaq puts the full power of [zpaqfranz](https://github.com/fcorbelli/zpaqfranz
 
 No console. No scripts. No setup: three engines — zpaqfranz, 7-Zip and PAR2 — are already inside.
 
-<img width="1166" height="626" alt="Rizpaq main window" src="https://github.com/user-attachments/assets/1dca607d-cecc-477c-9f14-7ca6bf58d35f" />
 
 **Current release: 3.4.1** · Windows 10/11 · 12 languages · 6 themes · runs portable from a USB stick
 
-**New:** the Archiver's "Archives only" filter hides folders without archives; dashboard tiles now show job breakdowns and PAR2 state.
+**New in 3.4.1:** the updater carries its own root certificates, so update checks no longer fail with SSL certificate errors. Version 3.4.0 added zstd compression levels (each labeled with its compression degree and speed) and fixed the OneDrive switch.
 
 ---
 
 ## Why it feels different
 
-### 🧠 Every file gets a history — not just a snapshot
+### Every file gets a history — not just a snapshot
 
 An ordinary archive is one frozen moment. ZPAQ archives are a *timeline*: each run adds a version, and identical content is stored **once** across files, versions and years. A 50 GB photo library that changes by 200 MB a month becomes ~51 GB with twelve restore points — not a 600 GB pile of copies.
 
 Rizpaq makes that timeline visible: open an archive, click a version, see the folder as it looked that day, compare two versions, or pull one file back from six months ago without touching the rest.
 
-### 🗂 Managed backup sets — volumes that behave like one archive
+### Managed backup sets — volumes that behave like one archive
 
 Need more than a single file? The create dialog can use the engine's `backup` command: instead of one `name.zpaq`, you get numbered parts `name_00000001.zpaq`, `name_00000002.zpaq`, … plus service indexes. Later runs **append a part** instead of overwriting. Rizpaq checks the set with `testbackup`, browses and restores versions through the mask, protects each part with its own PAR2 set (skipping unchanged volumes), and can **consolidate** everything into one ordinary archive (`m <mask> <output> -verify`).
 
 The limits are stated honestly: no SFX or version retention for a set, and a password change requires merging first. A password set at creation encrypts the parts and the index just as usual.
 
-### 📆 Version ranges — take exactly the slice you need
+### Version ranges — take exactly the slice you need
 
 `-range` filters a multi-volume listing down to the versions you care about. **Extract version range…** pulls only the files added or changed in those versions; right-click a file or folder to extract *several of its versions* into numbered folders like `00000002/`, `00000003/`. You get the past you asked for, not a whole archive dumped on disk.
 
-### 🧹 Keep the history you need — without gambling with the original
+### Keep the history you need — without gambling with the original
 
 Retention follows a GFS rule such as `7d4w12my` (one version for each of the last 7 days, 4 weeks, 12 months and every year) or simply `10last`. **Archive → Version retention** first runs `repack -test` — a dry run that shows which versions would be kept and writes nothing. Only after you confirm does Rizpaq write a new archive to a temporary file, read it back, verify it and then replace the original. If any step fails, the original stays untouched.
 
@@ -44,7 +43,7 @@ Schedule a job with one button — straight from the tree. Windows Task Schedule
 
 New runs are skipped when nothing changed — both on continuous schedules (1–60 min) and on ordinary daily/weekly/monthly ones. No pointless versions, no noise.
 
-### 🛡 Proof, not hope
+### Proof, not hope
 
 A backup you never restored is just a wish. Rizpaq offers **seven check modes** — from a fast block scan to a paranoid run that unpacks everything and compares every hash — plus PAR2 verification and a pre-flight that shows what a new backup would change before it writes anything.
 
@@ -52,7 +51,7 @@ A **restore drill** extracts a random file and verifies its SHA-256 against the 
 
 A warning is not a failure. When the engine reports code 1 — a locked file skipped, for example — the archive exists and the job stays successful; the warning is visible in the result dialog, the report and the log. For archive checks, code 1 still means a problem.
 
-### 📣 Nothing fails silently — and success is visible too
+### Nothing fails silently — and success is visible too
 
 A job that never reports is indistinguishable from a job that never ran. Rizpaq makes every outcome visible without nagging:
 
@@ -63,23 +62,23 @@ A job that never reports is indistinguishable from a job that never ran. Rizpaq 
 - **On screen** — a small "operation in progress" panel appears after 400 ms on long operations, with a Cancel button; one unified progress window shows percent, files, folders, size, speed, elapsed time, ETA and a live log.
 - **At startup** — a digest of what happened since the last close: backups and checks, OK / errors / busy, with the last error.
 
-### 🔐 Passwords stay out of your logs
+### Passwords stay out of your logs
 
 The key is passed as `-key` and masked in every logged command. If an encrypted archive is opened without it, Rizpaq asks — three attempts in a row, with Cancel costing nothing — and then shows the engine's own answer instead of looping forever. The log records only the attempt number and password length, never the password.
 
 A saved key lives beside your settings (Base64 inside `tasks.rzp`), and a password change writes a separate re-encrypted file. A forgotten password cannot be recovered by any means — Rizpaq says so plainly in the dialog. Keep it somewhere separate from the archive.
 
-### 📂 Mount an archive instead of unpacking it
+### Mount an archive instead of unpacking it
 
 **Archive → Mount** (new in 3.3.x) opens a `.zpaq` read-only through WinFsp — as a folder or a drive letter. Pick the latest version, all versions (`VER00000000…`), a specific version/date, or a range; passwords are supported.
 
 A folder mount works for any user; a drive letter needs an administrator account. By default the mount is removed when Rizpaq closes — clear the checkbox to keep it. If WinFsp is missing, the dialog downloads a pinned, SHA-256-verified installer and asks for UAC. WinFsp is not bundled (separate license).
 
-### 🧩 One tool for ZIP, 7z and RAR too
+### One tool for ZIP, 7z and RAR too
 
 Browse them like normal folders, extract a file or everything — then **convert to ZPAQ** in one click. An old RAR full of duplicates becomes a deduplicated, versioned archive, usually much smaller, ready for incremental updates from then on.
 
-### 🔍 Find a file — in this archive or in all of them
+### Find a file — in this archive or in all of them
 
 Inside an open archive, **Ctrl+F** searches file names and paths with `*` and `?` masks and a live match counter. No export, no console — just type.
 
@@ -103,7 +102,7 @@ Switch instantly from the top bar or **Settings → Profile** — nothing you we
 
 ## The toolkit
 
-**Create** — three-tab dialog, m0–m5 or a visual `-method` constructor with live preview, your choice of hash, include/exclude masks, encryption, multipart volumes or managed backup sets, SFX, VSS for locked files, a verified second copy and a post-create check.
+**Create** — three-tab dialog, m0–m6 plus zstd levels and presets (`fast`, `m8l`, `good`, `m7`, `xl`) sorted by compression with speed hints, or a visual `-method` constructor with live preview, your choice of hash, include/exclude masks, encryption, multipart volumes or managed backup sets, SFX, VSS for locked files, a verified second copy and a post-create check.
 
 **Explore** — instant reopen from a local cache; version restore by file, folder, date or all versions; **version ranges** and safe GFS retention; side-by-side version comparison; **Ctrl+F** inside an archive and **Ctrl+Shift+F** across **all** archives; a catalog that finds `.zpaq` files in your folders and feeds the search index.
 
@@ -132,7 +131,7 @@ Switch instantly from the top bar or **Settings → Profile** — nothing you we
 - Windows 10 or 11. No external dependencies.
 - Interface: English, Русский, Italiano, Deutsch, Français, Español, 中文, Português (Brasil), 日本語, Polski, Türkçe, 한국어. Add any other language with a `locales/<code>.json` file — no rebuild needed.
 - Portable mode: create an empty `portable.txt` next to `Rizpaq.exe` and all settings, passwords, tasks and languages travel with the app.
-- Updates: a daily background check against a signed manifest; one-click install that preserves your settings and rolls back on failure.
+- Updates: a daily background check over HTTPS with a SHA-256-verified download; one-click install that preserves your settings and rolls back on failure.
 
 ---
 
@@ -146,29 +145,29 @@ Rizpaq выводит всю мощь [zpaqfranz](https://github.com/fcorbelli/z
 
 **Текущая версия: 3.4.1** · Windows 10/11 · 12 языков · 6 тем · portable-режим с флешки
 
-**Новое:** в архиваторе появился фильтр «Только архивы», скрывающий папки без архивов; плитки дашборда показывают разбивку заданий и состояние PAR2.
+**Новое в 3.4.1:** апдейтер включает собственные корневые сертификаты — проверка обновлений больше не падает из-за ошибок SSL-сертификата. В 3.4.0 добавлены уровни zstd (с подписью о степени сжатия и скорости у каждого) и исправлен ключ OneDrive.
 
 ---
 
 ## Чем это отличается
 
-### 🧠 У каждого файла есть история, а не только копия
+### У каждого файла есть история, а не только копия
 
 Обычный архив — один замороженный момент. ZPAQ-архив — это *временная линия*: каждый запуск добавляет версию, а одинаковое содержимое хранится **один раз** во всех файлах, версиях и годах. Библиотека фото на 50 ГБ, которая меняется на 200 МБ в месяц, станет архивом ~51 ГБ с двенадцатью точками восстановления, а не грудой копий на 600 ГБ.
 
 Rizpaq делает эту историю видимой: открыл архив, кликнул версию — видишь папку такой, какой она была в тот день. Сравнил две версии, достал один файл из полугодовой давности, не трогая остальное.
 
-### 🗂 Управляемые backup-наборы — тома, которые ведут себя как один архив
+### Управляемые backup-наборы — тома, которые ведут себя как один архив
 
 Нужен не один файл? Диалог создания умеет использовать команду движка `backup`: вместо `name.zpaq` получаются пронумерованные части `name_00000001.zpaq`, `name_00000002.zpaq`, … и служебные индексы. Следующий запуск **добавляет часть**, а не перезаписывает старые. Rizpaq проверяет набор через `testbackup`, смотрит и восстанавливает версии по маске, защищает каждую часть своим набором PAR2 (неизменные тома пропускает), а командой **«Консолидация архива»** (`m <маска> <выход> -verify`) сливает всё в обычный архив.
 
 Ограничения названы честно: SFX и ретенция версий для набора не работают, смена пароля требует предварительного слияния. Пароль, заданный при создании, шифрует части и индекс как обычно.
 
-### 📆 Диапазоны версий — возьмите ровно нужный срез
+### Диапазоны версий — возьмите ровно нужный срез
 
 `-range` сужает листинг многотомника до нужных версий. **«Извлечь диапазон версий…»** достаёт только файлы, добавленные или изменённые в выбранных версиях; правый клик по файлу или папке извлекает *несколько её версий* в пронумерованные папки `00000002/`, `00000003/`. Вы получаете нужное прошлое, а не вываливаете весь архив на диск.
 
-### 🧹 Оставьте нужную историю — не рискуя оригиналом
+### Оставьте нужную историю — не рискуя оригиналом
 
 Ретенция работает по правилу GFS, например `7d4w12my` (по версии за каждый из последних 7 дней, 4 недель, 12 месяцев и за каждый год) или просто `10last`. **«Архив → Ретенция версий»** сначала делает сухой прогон `repack -test`: показывает, какие версии останутся, и ничего не записывает. Только после подтверждения Rizpaq пишет новый архив во временный файл, читает его, проверяет и затем заменяет оригинал. Если что-то пошло не так — исходник остаётся нетронутым.
 
@@ -180,7 +179,7 @@ Rizpaq делает эту историю видимой: открыл архи�
 
 Запуски, где нечего менять, пропускаются — и в непрерывном расписании (1–60 минут), и в обычном ежедневном/еженедельном/ежемесячном. Ни лишних версий, ни шума.
 
-### 🛡 Доказательство, а не надежда
+### Доказательство, а не надежда
 
 Бэкап, который вы ни разу не восстанавливали, — это не бэкап, а желание. Rizpaq предлагает **семь режимов проверки** — от быстрого прохода по блокам до параноидального, который распаковывает всё и сверяет каждый хэш, — плюс проверку PAR2 и предпрогон, показывающий, что изменит новый бэкап, ещё до записи.
 
@@ -188,7 +187,7 @@ Rizpaq делает эту историю видимой: открыл архи�
 
 Предупреждение — не ошибка. Когда движок возвращает код 1 (например, занятый файл пропущен), архив создан, а задание остаётся успешным; предупреждение видно в диалоге результата, отчёте и логе. Для проверок архива код 1 по-прежнему означает проблему.
 
-### 📣 Ничего не падает молча — и успех тоже видно
+### Ничего не падает молча — и успех тоже видно
 
 Задание, которое ни о чём не сообщает, неотличимо от задания, которое никогда не запускалось. Rizpaq показывает каждый исход, не надоедая:
 
@@ -199,23 +198,23 @@ Rizpaq делает эту историю видимой: открыл архи�
 - **На экране** — небольшая панель «идёт операция» появляется через 400 мс на долгой операции, с кнопкой «Отмена»; единое окно прогресса показывает процент, файлы, папки, размер, скорость, прошедшее время, остаток и живой лог.
 - **При старте** — дайджест того, что случилось с прошлого закрытия: бэкапы и проверки, OK / ошибки / занято и последняя ошибка.
 
-### 🔐 Пароли не попадают в логи
+### Пароли не попадают в логи
 
 Ключ передаётся как `-key` и маскируется в каждой записанной команде. Если зашифрованный архив открыт без пароля, Rizpaq спрашивает его — три попытки подряд, «Отмена» попытку не тратит — а затем показывает ответ самого движка вместо бесконечного цикла. В лог пишется только номер попытки и длина пароля, никогда сам пароль.
 
 Сохранённый ключ лежит рядом с настройками (Base64 внутри `tasks.rzp`), а смена пароля записывает отдельный перешифрованный файл. Забытый пароль восстановить никак нельзя — диалог прямо об этом говорит. Храните его отдельно от архива.
 
-### 📂 Архив можно смонтировать, а не распаковывать
+### Архив можно смонтировать, а не распаковывать
 
 **«Архив → Монтировать»** (новое в 3.3.x) открывает `.zpaq` только для чтения через WinFsp — папкой или буквой диска. Последняя версия, все версии (`VER00000000…`), конкретная версия/дата или диапазон; пароль поддерживается.
 
-Папка работает у любого пользователя; буква диска требует учётной записи администратора. По умолчанию монтирование снимается при закрытии Rizpaq — снимите галочку, чтобы оставить. Если WinFsp не установлен, диалог скачает проверенный установщик (SHA-256 + UAC). WinFsp не входит в поставку — отдельная лицензия.
+Папка работает у любого пользователя; буква диска требует учётной записи администратора. По умолчанию монтирование снимается при закрытии Rizpaq — отключите автоматическое размонтирование, чтобы оставить. Если WinFsp не установлен, диалог скачает проверенный установщик (SHA-256 + UAC). WinFsp не входит в поставку — отдельная лицензия.
 
-### 🧩 Одна программа и для ZIP, 7z, RAR
+### Одна программа и для ZIP, 7z, RAR
 
 Смотрите их как обычные папки, распаковывайте файл или всё сразу — и конвертируйте в ZPAQ одним кликом. Старый RAR, набитый дублями, превращается в дедуплицированный версионный архив, обычно заметно меньше и готовый к инкрементальному обновлению.
 
-### 🔍 Найдите файл — в этом архиве или во всех сразу
+### Найдите файл — в этом архиве или во всех сразу
 
 В открытом архиве **Ctrl+F** ищет по именам и путям с масками `*` и `?` и показывает счётчик совпадений в реальном времени. Никаких выгрузок и консоли — просто введите запрос.
 
@@ -239,7 +238,7 @@ Rizpaq делает эту историю видимой: открыл архи�
 
 ## Что внутри
 
-**Создание** — диалог на трёх вкладках, m0–m5 или визуальный конструктор `-method` с живым предпросмотром, выбор хэша, маски, шифрование, многотомность или управляемые backup-наборы, SFX, VSS для заблокированных файлов, вторая копия со сверкой и проверка после записи.
+**Создание** — диалог на трёх вкладках, m0–m6 и уровни/пресеты zstd (`fast`, `m8l`, `good`, `m7`, `xl`), отсортированные по степени сжатия с подсказками по скорости, или визуальный конструктор `-method` с живым предпросмотром, выбор хэша, маски, шифрование, многотомность или управляемые backup-наборы, SFX, VSS для заблокированных файлов, вторая копия со сверкой и проверка после записи.
 
 **Работа с архивами** — мгновенное повторное открытие через локальный кэш; восстановление файла, папки, на дату или всех версий; диапазоны версий и безопасная ретенция GFS; сравнение версий; **Ctrl+F** внутри архива и **Ctrl+Shift+F** по **всем** архивам; каталог, который находит `.zpaq` в ваших папках и питает индекс поиска.
 
@@ -268,4 +267,4 @@ Rizpaq делает эту историю видимой: открыл архи�
 - Windows 10 или 11. Никаких внешних зависимостей.
 - Языки интерфейса: English, Русский, Italiano, Deutsch, Français, Español, 中文, Português (Brasil), 日本語, Polski, Türkçe, 한국어. Свой язык добавляется файлом `locales/<код>.json` без пересборки.
 - Portable-режим: создайте пустой `portable.txt` рядом с `Rizpaq.exe` — настройки, пароли, задачи и языки поедут вместе с программой.
-- Обновления: тихая проверка раз в сутки по манифесту и установка в один клик с сохранением настроек и откатом при ошибке.
+- Обновления: тихая проверка раз в сутки по HTTPS-манифесту, загрузка с проверкой SHA-256, установка в один клик с сохранением настроек и откатом при ошибке.
