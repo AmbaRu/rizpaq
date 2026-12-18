@@ -669,7 +669,9 @@ def _continuous_precheck(zpaq_bin, dest, password, sources):
     log = log or ""
     if rc == 0:
         return "skip", int(rc), log, cmd
-    if rc == 2 and not sync_log_is_fatal(log):
+    if sync_log_is_fatal(log):
+        return "error", int(rc), log, cmd
+    if rc in (1, 2):
         return "run", int(rc), log, cmd
     return "error", int(rc), log, cmd
 

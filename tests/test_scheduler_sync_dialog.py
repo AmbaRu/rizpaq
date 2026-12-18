@@ -99,6 +99,24 @@ def _make_dialog(actions=None) -> SchedulerSyncDialog:
                                                                    
 
 class TestDialogConstruction(unittest.TestCase):
+    def test_runner_commands_are_passed_to_sync(self):
+        entry = {
+            "name": "Rizpaq_b_docs_12345678_abcdef00",
+            "command": '"Z:\\NoSuch\\rizpaq_task.exe" --task "D:/tasks.rzp"',
+        }
+        with mock.patch(
+            "core.scheduler.list_rizpaq_tasks_with_command",
+            return_value=[entry],
+        ), mock.patch(
+            "core.scheduler.compute_sync_actions", return_value=_actions()
+        ) as compute:
+            dlg = SchedulerSyncDialog("D:/tasks.rzp", {})
+        self.assertEqual(
+            compute.call_args.kwargs.get("commands"),
+            {entry["name"]: entry["command"]},
+        )
+        dlg.close()
+
     def test_creates_without_actions(self):
         dlg = _make_dialog()
         self.assertIsNone(dlg._add_list)

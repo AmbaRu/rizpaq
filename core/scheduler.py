@@ -39,6 +39,7 @@ from __future__ import annotations
 import csv
 import io
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -545,6 +546,7 @@ def find_orphan_tasks(container: dict) -> List[Dict[str, str]]:
 def compute_sync_actions(
     container: dict,
     rzp_path,
+    commands: Optional[Dict[str, str]] = None,
 ) -> Dict[str, List]:
     pass
 
@@ -585,10 +587,13 @@ def compute_sync_actions(
         if name:
             by_name[name] = t
 
+    commands = commands or {}
+
     from core.tasks import iter_jobs
 
     add_list: List[Tuple[dict, dict]] = []
     disable_list: List[Tuple[dict, dict]] = []
+    remove_list: List[Dict[str, str]] = []
     seen_names: set = set()
 
     for work, job in iter_jobs(container):
@@ -604,13 +609,18 @@ def compute_sync_actions(
 
         if enabled and not in_scheduler:
             add_list.append((work, job))
+        elif enabled and in_scheduler:
+            command = str(commands.get(name) or "")
+            if command and runner_command_has_missing_exe(command):
+                remove_list.append(by_name[name])
+                add_list.append((work, job))
         elif not enabled and in_scheduler:
             disable_list.append((work, job))
 
-    remove_list = [
+    remove_list.extend(
         t for name, t in by_name.items()
         if name not in seen_names and name != HEARTBEAT_TASK_NAME
-    ]
+    )
 
     return {
         "add": add_list,
@@ -639,6 +649,26 @@ def is_stale_runner_command(command: str) -> bool:
     has_python = "python.exe" in text or "pythonw.exe" in text
     has_source = "main.py" in text or "\\main.py" in text
     return has_python and has_source
+
+
+_RUNNER_EXE_RE = re.compile(r'"([^"]+\.exe)"|([^\s"]+\.exe)', re.I)
+
+
+def _command_exe_path(command: str) -> str:
+    text = str(command or "")
+    for match in _RUNNER_EXE_RE.finditer(text):
+        return match.group(1) or match.group(2) or ""
+    return ""
+
+
+def runner_command_has_missing_exe(command: str) -> bool:
+    path = _command_exe_path(command)
+    if not path:
+        return False
+    try:
+        return not os.path.isfile(path)
+    except OSError:
+        return True
 
 
 def list_rizpaq_tasks_with_command() -> List[Dict[str, str]]:
@@ -688,4 +718,8 @@ def find_stale_runner_tasks() -> List[Dict[str, str]]:
         tasks = list_rizpaq_tasks_with_command()
     except Exception:
         return []
-    return [t for t in tasks if is_stale_runner_command(t.get("command", ""))]
+    return [
+        t for t in tasks
+        if is_stale_runner_command(t.get("command", ""))
+        or runner_command_has_missing_exe(t.get("command", ""))
+    ]

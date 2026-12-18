@@ -73,10 +73,22 @@ class SchedulerSyncDialog(QDialog):
 
                                                                   
                                                              
+        commands = {}
+        try:
+            from core.scheduler import list_rizpaq_tasks_with_command
+            for entry in list_rizpaq_tasks_with_command():
+                name = str(entry.get("name") or "")
+                if name:
+                    commands[name] = str(entry.get("command") or "")
+        except Exception:
+            commands = {}
+
         from core.scheduler import compute_sync_actions
 
         try:
-            self._actions = compute_sync_actions(container, rzp_path)
+            self._actions = compute_sync_actions(
+                container, rzp_path, commands=commands
+            )
         except Exception:
             self._actions = {"add": [], "remove": [], "disable": []}
 

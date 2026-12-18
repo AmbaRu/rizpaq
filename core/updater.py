@@ -570,6 +570,11 @@ try {{
     if (-not (Test-Path -LiteralPath $srcExe)) {{ throw 'update has no Rizpaq.exe' }}
     if (-not (Test-Path -LiteralPath $srcInternal)) {{ throw 'update has no _internal' }}
 
+    $topFiles = @(Get-ChildItem -LiteralPath $srcRoot -File -Force | Where-Object {{ $_.Name -ne $appExeName }})
+    foreach ($f in $topFiles) {{
+        Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $install $f.Name) -Force
+    }}
+
     if (Test-Path -LiteralPath $oldExe) {{ Remove-Item -LiteralPath $oldExe -Force }}
     if (Test-Path -LiteralPath $oldInternal) {{ Remove-Item -LiteralPath $oldInternal -Recurse -Force }}
 

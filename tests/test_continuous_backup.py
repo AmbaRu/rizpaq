@@ -255,12 +255,27 @@ class TestContinuousPrecheck(unittest.TestCase):
         self.assertEqual(rc, 2)
 
     def test_other_rc_means_error(self):
-        for rc in (1, 3, 128):
+        for rc in (3, 128):
             with self.subTest(rc=rc):
                 (decision, got_rc, log, cmd), _ = self._run(rc, "boom")
                 self.assertEqual(decision, "error")
                 self.assertEqual(got_rc, rc)
                 self.assertEqual(log, "boom")
+
+    def test_rc_one_without_fatal_marker_runs(self):
+        (decision, got_rc, log, cmd), _ = self._run(
+            1, "External and internal paths does not match"
+        )
+        self.assertEqual(decision, "run")
+        self.assertEqual(got_rc, 1)
+        self.assertIn("paths does not match", log)
+
+    def test_rc_one_with_fatal_marker_is_error(self):
+        (decision, got_rc, log, cmd), _ = self._run(
+            1, "39127! Archive not found: a.zpaq"
+        )
+        self.assertEqual(decision, "error")
+        self.assertEqual(got_rc, 1)
 
     def test_rc_two_with_missing_source_is_error(self):
         pass

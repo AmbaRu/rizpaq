@@ -501,6 +501,61 @@ class TestComputeSyncActions(unittest.TestCase):
             self.assertEqual(actions["disable"], [])
 
 
+class TestBrokenRunnerRecreate(unittest.TestCase):
+    def _enabled_container(self):
+        c = _make_container([{
+            "title": "Docs",
+            "jobs": [{
+                "title": "Daily",
+                "schedule": {"enabled": True, "frequency": "daily",
+                             "time": "02:00", "interval": 1},
+            }],
+        }])
+        return c, c["works"][0], c["works"][0]["jobs"][0]
+
+    def test_broken_runner_command_is_recreated(self):
+        c, work, job = self._enabled_container()
+        entry = _scheduler_entry(work, job)
+        command = (
+            r'"Z:\NoSuchDir\Rizpaq\rizpaq_task.exe" '
+            r'--task "D:\Backup\tasks.rzp" --job "def"'
+        )
+        with _patch_tasks([entry]):
+            actions = S.compute_sync_actions(
+                c, "D:/tasks.rzp",
+                commands={entry["name"]: command},
+            )
+        self.assertEqual(len(actions["remove"]), 1)
+        self.assertEqual(actions["remove"][0]["name"], entry["name"])
+        self.assertEqual(len(actions["add"]), 1)
+        self.assertEqual(actions["add"][0][1]["title"], "Daily")
+        self.assertEqual(actions["disable"], [])
+
+    def test_valid_runner_command_is_left_alone(self):
+        c, work, job = self._enabled_container()
+        entry = _scheduler_entry(work, job)
+        command = '"' + sys.executable + '" --task "D:/tasks.rzp" --job "def"'
+        with _patch_tasks([entry]):
+            actions = S.compute_sync_actions(
+                c, "D:/tasks.rzp",
+                commands={entry["name"]: command},
+            )
+        self.assertEqual(actions["add"], [])
+        self.assertEqual(actions["remove"], [])
+        self.assertEqual(actions["disable"], [])
+
+    def test_empty_command_is_left_alone(self):
+        c, work, job = self._enabled_container()
+        entry = _scheduler_entry(work, job)
+        with _patch_tasks([entry]):
+            actions = S.compute_sync_actions(
+                c, "D:/tasks.rzp", commands={entry["name"]: ""}
+            )
+        self.assertEqual(actions["add"], [])
+        self.assertEqual(actions["remove"], [])
+        self.assertEqual(actions["disable"], [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2, exit=False)
     input("\nНажмите Enter для выхода...")
