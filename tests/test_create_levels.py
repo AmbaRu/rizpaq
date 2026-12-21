@@ -121,6 +121,26 @@ class LevelCatalogTest(unittest.TestCase):
             + "\n".join(problems),
         )
 
+    def test_fast_label_describes_fast_zstd_not_level_three(self):
+        import json
+
+        locales = ROOT / "locales"
+        langs = ("de", "en", "es", "fr", "it", "ja", "ko", "pl", "pt", "ru",
+                 "tr", "zh")
+        problems = []
+        for lang in langs:
+            strings = json.loads(
+                (locales / f"{lang}.json").read_text(encoding="utf-8")
+            )["strings"]
+            value = strings.get("create.level_fast", "")
+            if "zstd 3" in value:
+                problems.append(f"{lang}: {value!r}")
+        self.assertEqual(
+            problems, [],
+            "fast описан как zstd уровня 3 вместо быстрого zstd:\n"
+            + "\n".join(problems),
+        )
+
 
     def test_levels_sorted_by_ratio_then_speed(self):
         from ui.archive_create_dialog import LEVEL_ITEMS, LEVEL_SCALE

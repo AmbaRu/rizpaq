@@ -330,6 +330,17 @@ def _check_stale_scheduler(window) -> None:
 
 def main():
     args = sys.argv[1:]
+    try:
+        from core import config as _config, password_store as _password_store
+        from core import tasks as _tasks
+        _password_store.migrate_legacy_store()
+        _config.migrate_secrets()
+        cfg = _config.load()
+        tasks_dir = getattr(cfg, "tasks_dir", None) or str(
+            _config.default_path().parent)
+        _tasks.migrate_work_passwords(Path(tasks_dir) / "tasks.rzp")
+    except Exception:
+        pass
 
                                                                                
                                                                            

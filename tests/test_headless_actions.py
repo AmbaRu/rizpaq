@@ -48,6 +48,11 @@ class TestHeadlessActions(unittest.TestCase):
         (self.src / "a.txt").write_text("data\n", encoding="utf-8")
         self.dest = self.dir / "arc.zpaq"
         self.rzp = self.dir / "tasks.rzp"
+        from core import secret_store
+        self._old_secrets = secret_store.default_path
+        secret_store.default_path = lambda: self.dir / "secrets.dat"
+        self.addCleanup(setattr, secret_store, "default_path",
+                        self._old_secrets)
 
                                                                          
 
@@ -355,6 +360,12 @@ class TestHeadlessActions(unittest.TestCase):
             "core.zpaq_cli.run_zpaq", fake_run_zpaq
         ), mock.patch(
             "core.index_refresh.refresh_index_sync", lambda *a, **k: None
+        ), mock.patch(
+            "core.headless.job_to_runnable_settings",
+            side_effect=lambda work, job: dict(
+                T.job_to_runnable_settings(work, job),
+                new_password="newpass",
+            ),
         ):
             rc = H._headless_task([str(self.rzp), "--job", job_id])
 

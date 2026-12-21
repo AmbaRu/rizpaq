@@ -64,6 +64,8 @@ import shutil
 import sys
 import tempfile
 from dataclasses import asdict, dataclass, fields
+
+from core import secret_store
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
@@ -496,8 +498,10 @@ def _from_dict(data: dict) -> Settings:
                                                                     
     mode = (_coerce_str(data.get("notify_mode")) or "off").lower()
     s.notify_mode = mode if mode in ("off", "errors", "all") else "off"
-    s.notify_telegram_token = _coerce_str(
-        data.get("notify_telegram_token")) or ""
+    s.notify_telegram_token = (
+        secret_store.get_secret("telegram_token")
+        or _coerce_str(data.get("notify_telegram_token")) or ""
+    )
     s.notify_telegram_chat_id = _coerce_str(
         data.get("notify_telegram_chat_id")) or ""
                                                                     
@@ -512,7 +516,10 @@ def _from_dict(data: dict) -> Settings:
     tls = (_coerce_str(data.get("mail_smtp_tls")) or "starttls").lower()
     s.mail_smtp_tls = tls if tls in ("starttls", "ssl") else "starttls"
     s.mail_smtp_user = _coerce_str(data.get("mail_smtp_user")) or ""
-    s.mail_smtp_password = _coerce_str(data.get("mail_smtp_password")) or ""
+    s.mail_smtp_password = (
+        secret_store.get_secret("smtp_password")
+        or _coerce_str(data.get("mail_smtp_password")) or ""
+    )
     s.mail_from = _coerce_str(data.get("mail_from")) or ""
     s.mail_to = _coerce_str(data.get("mail_to")) or ""
     s.mail_customer = _coerce_str(data.get("mail_customer")) or ""
@@ -555,6 +562,14 @@ def save(settings: Settings, path: Optional[Path] = None) -> None:
 
     p = Path(path) if path else default_path()
     payload = asdict(settings)
+    smtp = str(settings.mail_smtp_password or "")
+    telegram = str(settings.notify_telegram_token or "")
+    if smtp != secret_store.get_secret("smtp_password"):
+        secret_store.set_secret("smtp_password", smtp)
+    if telegram != secret_store.get_secret("telegram_token"):
+        secret_store.set_secret("telegram_token", telegram)
+    payload.pop("mail_smtp_password", None)
+    payload.pop("notify_telegram_token", None)
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp_name = tempfile.mkstemp(
@@ -575,6 +590,48 @@ def save(settings: Settings, path: Optional[Path] = None) -> None:
             raise
     except OSError:
         return
+
+
+def migrate_secrets(path: Optional[Path] = None) -> int:
+    p = Path(path) if path else default_path()
+    if not p.is_file():
+        return 0
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return 0
+    if not isinstance(data, dict):
+        return 0
+    count = 0
+    for json_key, store_name in (
+        ("mail_smtp_password", "smtp_password"),
+        ("notify_telegram_token", "telegram_token"),
+    ):
+        value = data.get(json_key)
+        if value and not secret_store.get_secret(store_name):
+            secret_store.set_secret(store_name, str(value))
+            count += 1
+        data.pop(json_key, None)
+    if not count:
+        return 0
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=".zpaq_gui_cfg_", suffix=".tmp", dir=str(p.parent))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+            os.replace(tmp_name, str(p))
+        except BaseException:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise
+    except OSError:
+        return 0
+    return count
 
 
 def update(path: Optional[Path] = None, **changes: Any) -> Settings:

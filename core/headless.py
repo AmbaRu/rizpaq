@@ -1297,6 +1297,10 @@ def _headless_task(rest: list) -> int:
         return 1
 
     password = settings.get("password")
+    if not password:
+        phrase = os.environ.get("RIZPAQ_PHRASE")
+        if phrase:
+            password = get_password(dest, passphrase=phrase)
     zpaq = _zpaq_bin()
     log_mode = settings.get("task_log_mode") or "short"
 

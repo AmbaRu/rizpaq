@@ -142,6 +142,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
                                                                     
                                                      
 from core.container_lock import ContainerLockBusy, container_lock
+from core import password_store
 
 __all__ = [
     "CONTAINER_FORMAT",
@@ -149,6 +150,8 @@ __all__ = [
     "CONTAINER_NAME",
     "WORK_FIELDS",
     "JOB_FIELDS",
+    "PERSISTED_JOB_FIELDS",
+    "RUNTIME_JOB_FIELDS",
     "ACTION_BACKUP",
     "ACTION_TEST",
     "ACTIONS",
@@ -220,7 +223,6 @@ WORK_FIELDS = (
                                                                           
                                                                         
     "extra_dests",
-    "password_b64",
     "only_masks",
     "not_masks",
     "comment",
@@ -260,7 +262,7 @@ WORK_FIELDS = (
                                                               
                                                                    
                      
-JOB_FIELDS = (
+PERSISTED_JOB_FIELDS = (
     "action",
     "test_mode",
     "retention_policy",
@@ -289,18 +291,11 @@ JOB_FIELDS = (
     "copy",
     "schedule",
     "task_log_mode",
-                                                                  
-                                                                   
-                                                      
     "par2_enabled",
     "par2_options",
-                                                                       
-                                                                   
-                                                                    
-                                                                     
-                                                  
-    "new_password",
 )
+RUNTIME_JOB_FIELDS = ("params_rows", "password", "new_password")
+JOB_FIELDS = PERSISTED_JOB_FIELDS
 
                                                                     
                                                                     
@@ -445,7 +440,7 @@ PAR2_REASON_BY_STATE = {
 
                                                                   
                                                          
-_RUNTIME_ONLY_KEYS = frozenset({"params_rows", "password"})
+_RUNTIME_ONLY_KEYS = frozenset(RUNTIME_JOB_FIELDS)
 
                                                                   
                                                  
@@ -711,7 +706,6 @@ def _normalise_work(w: dict) -> Optional[dict]:
             str(d).strip() for d in _list_value(w.get("extra_dests"))
             if str(d).strip()
         ],
-        "password_b64": w.get("password_b64") or None,
         "only_masks": [str(m) for m in _list_value(w.get("only_masks"))],
         "not_masks": [str(m) for m in _list_value(w.get("not_masks"))],
         "comment": str(w.get("comment") or ""),
@@ -762,7 +756,7 @@ def _normalise_job(j: dict) -> Optional[dict]:
                                                  
         "test_mode": _norm_test_mode(j.get("test_mode")),
     }
-    for key in JOB_FIELDS:
+    for key in PERSISTED_JOB_FIELDS:
         if key in ("schedule", "task_log_mode", "action", "test_mode"):
             continue
         job[key] = j.get(key)
@@ -960,13 +954,14 @@ def add_work(
         "sources": [str(s) for s in (sources or []) if str(s).strip()],
         "dest": str(dest or ""),
         "extra_dests": [str(d).strip() for d in (extra_dests or []) if str(d).strip()],
-        "password_b64": _encode_password(password),
         "only_masks": [str(m) for m in (only_masks or [])],
         "not_masks": [str(m) for m in (not_masks or [])],
         "comment": str(comment or ""),
         "create_mode": _norm_create_mode(create_mode),
         "jobs": [],
     }
+    if password:
+        password_store.set_password(work["dest"], password)
     container.setdefault("works", []).append(work)
     return work
 
@@ -990,7 +985,7 @@ def update_work(container: dict, work_id: str, **fields) -> Optional[dict]:
         return None
     for key, value in fields.items():
         if key == "password":
-            work["password_b64"] = _encode_password(value)
+            password_store.set_password(str(work.get("dest") or ""), value)
             continue
         if key == "title":
             text = str(value or "").strip()
@@ -1053,7 +1048,7 @@ def add_job(container: dict, work_id: str, settings: dict) -> Optional[dict]:
         "action": _norm_action(settings.get("action")),
         "test_mode": _norm_test_mode(settings.get("test_mode")),
     }
-    for key in JOB_FIELDS:
+    for key in PERSISTED_JOB_FIELDS:
         if key in ("schedule", "task_log_mode", "action", "test_mode"):
             continue
                                                              
@@ -1098,7 +1093,7 @@ def update_job(container: dict, job_id: str, **fields) -> Optional[dict]:
         if key == "test_mode":
             job["test_mode"] = _norm_test_mode(value)
             continue
-        if key in JOB_FIELDS:
+        if key in PERSISTED_JOB_FIELDS:
             job[key] = value
     job["modified"] = _now()
     return job
@@ -1112,6 +1107,31 @@ def remove_job(container: dict, job_id: str) -> bool:
                 del jobs[i]
                 return True
     return False
+
+
+def migrate_work_passwords(path) -> int:
+    target = Path(str(path))
+    if not target.is_file():
+        return 0
+    try:
+        raw = json.loads(target.read_text(encoding="utf-8"))
+    except Exception:
+        return 0
+    if not isinstance(raw, dict):
+        return 0
+    count = 0
+    for work in raw.get("works") or []:
+        encoded = work.get("password_b64")
+        if not encoded:
+            continue
+        password = _decode_password(encoded)
+        if password:
+            password_store.set_password(str(work.get("dest") or ""), password)
+            count += 1
+        work.pop("password_b64", None)
+    if count:
+        save_container(target, raw)
+    return count
 
 
 def update_job_meta(container: dict, job_id: str, status: str,
@@ -1173,7 +1193,7 @@ def job_to_runnable_settings(work: dict, job: dict) -> dict:
         "sources": list(work.get("sources") or []),
         "dest": work.get("dest") or "",
         "extra_dests": list(work.get("extra_dests") or []),
-        "password": _decode_password(work.get("password_b64")),
+        "password": password_store.get_password(str(work.get("dest") or "")),
         "only_masks": list(work.get("only_masks") or []),
         "not_masks": list(work.get("not_masks") or []),
         "comment": work.get("comment") or "",
@@ -1186,7 +1206,8 @@ def job_to_runnable_settings(work: dict, job: dict) -> dict:
     settings["work_title"] = work.get("title") or ""
     for key in JOB_FIELDS:
         settings[key] = job.get(key)
-                                                
+    settings["new_password"] = None
+
     settings["schedule"] = job.get("schedule")
     settings["task_log_mode"] = job.get("task_log_mode") or LOG_MODE_SHORT
     return settings

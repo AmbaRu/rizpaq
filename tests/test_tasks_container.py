@@ -39,6 +39,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -237,12 +238,15 @@ class TestContainerRobustness(_TmpDir):
 
 class TestWorks(_TmpDir):
     def test_add_work(self):
+        from core import secret_store
         c = T.empty_container()
-        w = T.add_work(
-            c, "Docs", ["D:/Docs", "D:/Other"], "D:/backup.zpaq",
-            password="secret", only_masks=["*.txt"], not_masks=["*.tmp"],
-            comment="weekly",
-        )
+        with mock.patch.object(secret_store, "default_path",
+                               return_value=self.dir / "secrets.dat"):
+            w = T.add_work(
+                c, "Docs", ["D:/Docs", "D:/Other"], "D:/backup.zpaq",
+                password="secret", only_masks=["*.txt"], not_masks=["*.tmp"],
+                comment="weekly",
+            )
         self.assertTrue(w["id"])
         self.assertEqual(w["title"], "Docs")
         self.assertEqual(w["sources"], ["D:/Docs", "D:/Other"])
@@ -250,7 +254,7 @@ class TestWorks(_TmpDir):
         self.assertEqual(w["only_masks"], ["*.txt"])
         self.assertEqual(w["not_masks"], ["*.tmp"])
         self.assertEqual(w["comment"], "weekly")
-        self.assertIsNotNone(w["password_b64"])
+        self.assertNotIn("password_b64", w)
         self.assertEqual(w["jobs"], [])
 
     def test_password_not_stored_in_clear(self):
@@ -278,29 +282,23 @@ class TestWorks(_TmpDir):
         self.assertEqual(w["comment"], "new comment")
 
     def test_update_work_password_via_plain_key(self):
-        pass
+        from core import password_store
         c = T.empty_container()
         w = T.add_work(c, "A", ["D:/a"], "D:/b.zpaq")
-        self.assertIsNone(w["password_b64"])
-        T.update_work(c, w["id"], password="newsecret")
-        self.assertIsNotNone(w["password_b64"])
-                                                 
-        self.assertEqual(T._decode_password(w["password_b64"]), "newsecret")
+        self.assertNotIn("password_b64", w)
+        with mock.patch.object(password_store, "set_password") as setter:
+            T.update_work(c, w["id"], password="newsecret")
+        setter.assert_called_once_with("D:/b.zpaq", "newsecret")
+        self.assertNotIn("password_b64", w)
 
     def test_update_work_password_cleared_with_empty_string(self):
-        pass
-
-
-
-
-
-
-
+        from core import password_store
         c = T.empty_container()
-        w = T.add_work(c, "A", ["D:/a"], "D:/b.zpaq", password="secret")
-        self.assertIsNotNone(w["password_b64"])
-        T.update_work(c, w["id"], password="")
-        self.assertIsNone(w["password_b64"])
+        w = T.add_work(c, "A", ["D:/a"], "D:/b.zpaq")
+        with mock.patch.object(password_store, "set_password") as setter:
+            T.update_work(c, w["id"], password="")
+        setter.assert_called_once_with("D:/b.zpaq", "")
+        self.assertNotIn("password_b64", w)
 
     def test_update_work_title_empty_keeps_previous(self):
         pass
@@ -703,17 +701,22 @@ class TestRunnableSettings(_TmpDir):
         self.assertEqual(s["task_log_mode"], "full")
 
     def test_password_decoded(self):
-        c = T.empty_container()
-        w = T.add_work(c, "W", ["D:/a"], "D:/out.zpaq", password="secret")
-        j = T.add_job(c, w["id"], {"title": "j"})
-        s = T.job_to_runnable_settings(w, j)
-        self.assertEqual(s["password"], "secret")
-
-    def test_no_password_yields_none(self):
+        from core import password_store
         c = T.empty_container()
         w = T.add_work(c, "W", ["D:/a"], "D:/out.zpaq")
         j = T.add_job(c, w["id"], {"title": "j"})
-        s = T.job_to_runnable_settings(w, j)
+        with mock.patch.object(password_store, "get_password",
+                               return_value="secret"):
+            s = T.job_to_runnable_settings(w, j)
+        self.assertEqual(s["password"], "secret")
+
+    def test_no_password_yields_none(self):
+        from core import password_store
+        c = T.empty_container()
+        w = T.add_work(c, "W", ["D:/a"], "D:/out.zpaq")
+        j = T.add_job(c, w["id"], {"title": "j"})
+        with mock.patch.object(password_store, "get_password", return_value=None):
+            s = T.job_to_runnable_settings(w, j)
         self.assertIsNone(s["password"])
 
     def test_schedule_passed_through(self):

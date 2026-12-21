@@ -72,10 +72,33 @@ def decode_bytes(data: bytes) -> str:
 
                                                                     
                                                                          
-_PASSWORD_VALUE_FLAGS = ("-key", "-mailpassword")
+_PASSWORD_VALUE_FLAGS = (
+    "-key", "-key2", "-franzen", "-franzen2",
+    "-mailpassword", "-password",
+)
                                                                       
 _PASSWORD_INLINE_PREFIX = "-p"
 _MASK = "***"
+_ENV_SECRET_FLAGS = {"-key": "FRANZKEY", "-franzen": "FRANZFRANZEN"}
+
+
+def extract_env_secrets(cmd: list) -> tuple:
+    args = list(cmd or [])
+    clean: list = []
+    env: dict = {}
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        name = _ENV_SECRET_FLAGS.get(arg)
+        if name and i + 1 < len(args):
+            value = args[i + 1]
+            if value != "." and not str(value).startswith("-"):
+                env[name] = str(value)
+                i += 2
+                continue
+        clean.append(arg)
+        i += 1
+    return clean, env
 
 
 def mask_secrets(cmd: list, password: Optional[str] = None) -> list:
@@ -432,6 +455,7 @@ def run_zpaq(
                                                                        
                                                                        
                                  
+    cmd, env_secrets = extract_env_secrets(cmd)
     try:
         cmd, cwd, subs = rewrite_cmd(cmd)
     except EnginePathError as exc:
@@ -448,7 +472,7 @@ def run_zpaq(
                                                                            
                                                         
     try:
-        return _run_prepared(cmd, cwd, is_cancelled, set_proc)
+        return _run_prepared(cmd, cwd, is_cancelled, set_proc, env_secrets)
     finally:
         drop_substitutes(subs)
 
@@ -458,11 +482,16 @@ def _run_prepared(
     cwd: Optional[str],
     is_cancelled: Optional[Callable[[], bool]],
     set_proc: Optional[Callable],
+    env_secrets: Optional[dict] = None,
 ) -> tuple:
     pass
 
     try:
         popen_kwargs = _popen_kwargs()
+        if env_secrets:
+            proc_env = os.environ.copy()
+            proc_env.update(env_secrets)
+            popen_kwargs["env"] = proc_env
         if cwd:
             popen_kwargs["cwd"] = cwd
         proc = subprocess.Popen(

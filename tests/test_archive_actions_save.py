@@ -289,9 +289,12 @@ class TestSaveNewJobCreatesWork(_TmpMixin):
         self.assertEqual(c["works"][0]["jobs"][0]["title"], "Задание")
 
     def test_password_saved_encoded(self):
+        from core import password_store, secret_store
         host = _Host(self.dir)
         with mock.patch.object(QMessageBox, "warning"), \
-             mock.patch.object(QMessageBox, "information"):
+             mock.patch.object(QMessageBox, "information"), \
+             mock.patch.object(secret_store, "default_path",
+                               return_value=Path(self.dir) / "secrets.dat"):
             host._save_new_job({
                 "sources": ["D:/a"],
                 "dest": "D:/b.zpaq",
@@ -299,7 +302,11 @@ class TestSaveNewJobCreatesWork(_TmpMixin):
                 "task_log_mode": "short",
             })
         c = load_container(self.container_path())
-        self.assertIsNotNone(c["works"][0]["password_b64"])
+        self.assertNotIn("password_b64", c["works"][0])
+        with mock.patch.object(secret_store, "default_path",
+                               return_value=Path(self.dir) / "secrets.dat"):
+            self.assertEqual(
+                password_store.get_password("D:/b.zpaq"), "topsecret")
 
     def test_no_tasks_dir_reports_failure(self):
         host = _Host(None)

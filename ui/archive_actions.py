@@ -499,7 +499,35 @@ class ArchiveActionsMixin:
             self.archive_path, make_active=True, inner=self.archive_inner
         )
 
-                                                                             
+    def _maybe_create_recovery(self, archive_path: str, password: str) -> None:
+        if not password or not archive_path:
+            return
+        try:
+            from core import recovery
+            from core.archive_id import archive_id
+            target = recovery.default_path(archive_path)
+            if target.is_file():
+                return
+            phrase, ok = QInputDialog.getText(
+                self,
+                tr("recovery.title"),
+                tr("recovery.ask", name=Path(archive_path).name),
+                PASSWORD_ECHO,
+            )
+            if not ok:
+                return
+            if len(str(phrase or "")) < 12:
+                QMessageBox.warning(
+                    self, tr("recovery.title"), tr("create.error_title"))
+                return
+            recovery.create(
+                archive_path, password, str(phrase),
+                archive_id(archive_path) or "",
+            )
+        except Exception:
+            pass
+
+                                                                              
 
     def _open_info_dialog(self, path: str) -> None:
         c = self._cache(path)
@@ -3921,6 +3949,7 @@ class ArchiveActionsMixin:
                     cache_key = archive_alias(dest)
                     self._cache(cache_key)["password"] = password
                     set_password(dest, password)
+                    self._maybe_create_recovery(dest, password)
             except Exception:
                 pass
 
