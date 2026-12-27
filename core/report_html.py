@@ -158,3 +158,58 @@ def render_dashboard_html(payload: dict) -> str:
 
     parts.append("</body></html>")
     return "\n".join(parts)
+
+
+_CHECK_CLASS = {"ok": "ok", "fail": "error", "missing": "error"}
+
+_CHECK_LABELS = {
+    "archive": "Archive",
+    "size": "Size",
+    "backup": "Backup",
+    "par2": "PAR2",
+    "check": "Check",
+    "note": "Details",
+}
+
+
+def render_catalog_check_html(payload: dict) -> str:
+    payload = payload or {}
+    labels = dict(_CHECK_LABELS)
+    labels.update(payload.get("labels") or {})
+    title = payload.get("title") or "Rizpaq"
+
+    parts = [
+        "<!DOCTYPE html>",
+        '<html lang="%s"><head><meta charset="utf-8">' % (
+            _esc(str(payload.get("lang") or "ru")[:20]),
+        ),
+        "<title>%s</title><style>%s</style></head><body>" % (
+            _esc(title), _CSS,
+        ),
+        "<h1>%s</h1>" % _esc(title),
+        '<div class="meta">%s</div>' % _esc(payload.get("generated") or ""),
+    ]
+
+    summary_text = payload.get("summary_text")
+    if summary_text:
+        parts.append("<p>%s</p>" % _esc(summary_text))
+
+    rows = []
+    for item in payload.get("rows") or []:
+        state = str(item.get("state") or "")
+        rows.append([
+            item.get("path", ""),
+            _human_size(item.get("size")),
+            item.get("backup", ""),
+            item.get("par2", ""),
+            (item.get("check", ""), _CHECK_CLASS.get(state, "")),
+            item.get("note", ""),
+        ])
+
+    parts.append(_table([
+        labels["archive"], labels["size"], labels["backup"],
+        labels["par2"], labels["check"], labels["note"],
+    ], rows))
+
+    parts.append("</body></html>")
+    return "\n".join(parts)

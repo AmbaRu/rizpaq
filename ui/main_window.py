@@ -45,6 +45,7 @@ from PySide6.QtWidgets import QMainWindow
 from ui.app_info import APP_NAME, APP_VERSION_FULL
 from ui.app_services import AppServicesMixin
 from ui.archive_actions import ArchiveActionsMixin
+from ui.catalog_check_actions import CatalogCheckMixin
 from ui.par2_actions import Par2ActionsMixin
 from ui.archive_loader import ArchiveLoaderMixin
 from ui.config_bridge import _load_cfg, _merge_cfg
@@ -77,6 +78,7 @@ class MainWindow(
     ArchiveLoaderMixin,
     ArchiveActionsMixin,
     Par2ActionsMixin,
+    CatalogCheckMixin,
     WorkerLaunchMixin,
     ProgressBridgeMixin,
     VersionMenuMixin,

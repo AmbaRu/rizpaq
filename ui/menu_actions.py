@@ -189,6 +189,14 @@ class MenuActionsMixin:
         self.all_archives_action.triggered.connect(
             self._on_show_all_archives)
 
+        self.check_all_catalog_action = m_arc.addAction(
+            tr("catcheck.menu.check_all"))
+        self.check_all_catalog_action.setToolTip(tr("catcheck.menu.tip"))
+        _check_all = getattr(self, "_on_check_catalog_all", None)
+        if callable(_check_all):
+            self.check_all_catalog_action.triggered.connect(
+                lambda _c=False: _check_all())
+
                                                                              
         m_backup = mb.addMenu(tr("menu.backup"))
 

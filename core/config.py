@@ -104,6 +104,7 @@ class Settings:
     latest_only: bool = False
     language: Optional[str] = None
     skin: Optional[str] = None
+    new_year_year: int = 0
     profile: Optional[str] = None
     window_geometry: Optional[list] = None                 
     window_maximized: bool = False
@@ -465,6 +466,7 @@ def _from_dict(data: dict) -> Settings:
     s.tasks_dir = _coerce_str(data.get("tasks_dir"))
     s.language = _coerce_str(data.get("language"))
     s.skin = _coerce_str(data.get("skin"))
+    s.new_year_year = _coerce_int_or_none(data.get("new_year_year")) or 0
     s.profile = _coerce_str(data.get("profile"))
     s.latest_only = _coerce_bool(data.get("latest_only"), False)
     s.window_maximized = _coerce_bool(data.get("window_maximized"), False)

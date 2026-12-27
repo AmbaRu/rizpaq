@@ -212,6 +212,25 @@ class TestRobustness(unittest.TestCase):
             t.cleanup()
 
 
+class TestNewYearSeason(unittest.TestCase):
+    def test_default_marker_is_zero(self):
+        t = _TmpCfg()
+        try:
+            self.assertEqual(load(t.path).new_year_year, 0)
+        finally:
+            t.cleanup()
+
+    def test_marker_roundtrip(self):
+        t = _TmpCfg()
+        try:
+            save(Settings(new_year_year=2026), t.path)
+            self.assertEqual(load(t.path).new_year_year, 2026)
+            data = json.loads(t.path.read_text(encoding="utf-8"))
+            self.assertEqual(data["new_year_year"], 2026)
+        finally:
+            t.cleanup()
+
+
 class TestUpdate(unittest.TestCase):
     def test_update_changes_only_known_fields(self):
         t = _TmpCfg()

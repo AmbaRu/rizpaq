@@ -7,9 +7,9 @@ Rizpaq puts the full power of [zpaqfranz](https://github.com/fcorbelli/zpaqfranz
 No console. No scripts. No setup: three engines — zpaqfranz, 7-Zip and PAR2 — are already inside.
 
 
-**Current release: 3.4.1** · Windows 10/11 · 12 languages · 6 themes · runs portable from a USB stick
+**Current release: 3.6.0** · Windows 10/11 · 12 languages · runs portable from a USB stick
 
-**New in 3.4.1:** the updater carries its own root certificates, so update checks no longer fail with SSL certificate errors. Version 3.4.0 added zstd compression levels (each labeled with its compression degree and speed) and fixed the OneDrive switch.
+**New in 3.6.0:** **Archive → Check all…** walks the whole archive catalog and verifies every archive in one window — size, backup age, PAR2 state and the engine's own explanation for each failure, with an HTML report to keep. Version 3.5.0 moved all passwords and tokens into a DPAPI-protected vault.
 
 ---
 

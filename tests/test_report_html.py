@@ -48,5 +48,33 @@ class TestReportHtml(unittest.TestCase):
         self.assertIn('<p class="empty">—</p>', text)
 
 
+class TestCatalogCheckHtml(unittest.TestCase):
+    def test_rows_and_states(self):
+        payload = {
+            "title": "Проверка каталога",
+            "summary_text": "Ошибки: 1 из 2",
+            "rows": [
+                {"path": "F:/a.zpaq", "size": 1 << 20, "backup": "свежий",
+                 "par2": "есть", "check": "OK", "state": "ok"},
+                {"path": "F:/b&c.zpaq", "size": 0, "backup": "устарел",
+                 "par2": "нет", "check": "Ошибка", "state": "fail",
+                 "note": "CRC"},
+            ],
+            "labels": {"check": "CHECK"},
+        }
+        text = report_html.render_catalog_check_html(payload)
+        self.assertIn("CHECK", text)
+        self.assertIn("F:/a.zpaq", text)
+        self.assertIn("F:/b&amp;c.zpaq", text)
+        self.assertIn("1.0 MB", text)
+        self.assertIn("Ошибки: 1 из 2", text)
+        self.assertIn('class="error"', text)
+        self.assertIn("CRC", text)
+
+    def test_empty_rows_are_rendered(self):
+        text = report_html.render_catalog_check_html({"title": "Empty"})
+        self.assertIn('<p class="empty">—</p>', text)
+
+
 if __name__ == "__main__":
     unittest.main()

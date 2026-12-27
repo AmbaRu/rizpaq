@@ -41,6 +41,7 @@ from ui.breadcrumb import BreadcrumbBar
 from ui.dashboard_page import DashboardPage
 from ui.extract_progress import ExtractProgressBar
 from ui.i18n import tr
+from ui.new_year import NewYearBar
 from ui.profile_bar import ProfileBar
 from ui.qt_compat import (
     CUSTOM_CONTEXT,
@@ -104,6 +105,12 @@ class WindowLayoutMixin:
             layout.addWidget(self.profile_bar)
         except Exception:
             self.profile_bar = None
+
+        try:
+            self.new_year_bar = NewYearBar(self)
+            layout.addWidget(self.new_year_bar)
+        except Exception:
+            self.new_year_bar = None
 
         self.crumb = BreadcrumbBar()
         layout.addWidget(self.crumb)

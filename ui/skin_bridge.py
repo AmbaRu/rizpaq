@@ -97,7 +97,14 @@ class SkinBridgeMixin:
             except Exception:
                 pass
 
-                                                
+        bar = getattr(self, "new_year_bar", None)
+        if bar is not None:
+            try:
+                bar.sync_visibility()
+            except Exception:
+                pass
+
+                                                 
         try:
             self._sync_skin_menu()
         except Exception:

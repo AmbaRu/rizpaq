@@ -591,7 +591,8 @@ class TestContrast(unittest.TestCase):
 class TestSkinSetting(unittest.TestCase):
     KEYS = ("menu.tools.skin", "status.skin_changed",
             "skin.soft_azure", "skin.white_air", "skin.deep_black",
-            "skin.deep_teal", "skin.catppuccin_mocha", "skin.cloud_dancer")
+            "skin.deep_teal", "skin.catppuccin_mocha", "skin.cloud_dancer",
+            "skin.new_year_night", "skin.new_year_frost")
 
     def test_config_has_skin_field(self):
         from core.config import Settings
@@ -753,6 +754,56 @@ class TestLiveSwitch(unittest.TestCase):
             label.deleteLater()
         finally:
             apply_theme(app, skins.DEFAULT_SKIN)
+
+
+class TestNewYearTheme(unittest.TestCase):
+    NAMES = ("new_year_night", "new_year_frost")
+
+    def test_new_year_skins_registered(self):
+        for name in self.NAMES:
+            with self.subTest(skin=name):
+                self.assertIn(name, skins.skin_names())
+                self.assertTrue(skins.has_skin(name))
+
+    def test_new_year_night_is_dark_with_gold(self):
+        self.assertIn("new_year_night", skins.SKINS)
+        night = skins.SKINS["new_year_night"]
+        self.assertLess(_luminance(night["WINDOW_BG"]), 0.1)
+        self.assertGreater(
+            contrast(night["TEXT_MAIN"], night["WINDOW_BG"]), 7.0,
+            "основной текст новогодней ночи должен читаться легко")
+        self.assertGreater(
+            contrast(night["TEXT_ON_ACCENT"], night["ACCENT"]), 4.5,
+            "надпись на золотой кнопке должна читаться")
+
+    def test_new_year_frost_is_light(self):
+        self.assertIn("new_year_frost", skins.SKINS)
+        frost = skins.SKINS["new_year_frost"]
+        self.assertGreater(_luminance(frost["WINDOW_BG"]), 0.5)
+        self.assertGreater(
+            contrast(frost["TEXT_MAIN"], frost["WINDOW_BG"]), 7.0,
+            "основной текст морозной темы должен читаться легко")
+        self.assertGreater(
+            contrast(frost["TEXT_ON_ACCENT"], frost["ACCENT"]), 4.5,
+            "надпись на красной кнопке должна читаться")
+
+    def test_new_year_skins_differ_from_existing(self):
+        existing = [skins.SKINS[n] for n in skins.skin_names()
+                    if n not in self.NAMES]
+        for name in self.NAMES:
+            palette = skins.SKINS[name]
+            for other in existing:
+                with self.subTest(skin=name):
+                    self.assertNotEqual(palette, other)
+
+    def test_new_year_locale_keys(self):
+        for path in sorted(LOCALES.glob("*.json")):
+            strings = json.loads(path.read_text(encoding="utf-8"))["strings"]
+            for name in self.NAMES:
+                key = f"skin.{name}"
+                with self.subTest(locale=path.stem, key=key):
+                    self.assertIn(key, strings, f"в {path.name} нет ключа {key}")
+                    self.assertNotEqual(strings[key], key)
 
 
 if __name__ == "__main__":

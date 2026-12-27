@@ -396,8 +396,13 @@ def main():
                                                               
                                                       
         try:
-            from ui.config_bridge import _load_cfg
-            apply_theme(app, _load_cfg().skin)
+            from ui.config_bridge import _load_cfg, _save_cfg
+            from ui.new_year import apply_seasonal
+
+            cfg = _load_cfg()
+            if apply_seasonal(cfg):
+                _save_cfg(cfg)
+            apply_theme(app, cfg.skin)
         except Exception:
             apply_theme(app)
     except Exception:

@@ -23,6 +23,7 @@ except Exception:
                                                                          
                                                                       
             self.skin = None
+            self.new_year_year = 0
                                                                           
                                                                        
                                                           
