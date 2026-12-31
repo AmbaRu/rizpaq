@@ -75,6 +75,7 @@ from PySide6.QtWidgets import (
 from core.archive_index import load_entries
 from core import archive_index, dashboard_alerts, disk_forecast, report_html, size_trend
 from core.par2_ops import par2_main_name
+from core.password_store import has_password
 from core.run_history import RunEntry, load_history
 from core.tasks import (
     _archive_size,
@@ -863,7 +864,7 @@ class DashboardPage(QWidget):
 
                                                                 
                                                                      
-        row.password = bool(work.get("password_b64"))
+        row.password = has_password(row.archive_path)
         row.par2_created = str(work.get("par2_created") or "")
         row.par2_outdated = row.has_set and dashboard_alerts.is_set_outdated(
             work.get("par2_size"), row.archive_size)

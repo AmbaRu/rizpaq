@@ -58,7 +58,7 @@ from ui.qt_compat import (
     YES_NO_BUTTONS,
     multipart_pattern,
 )
-from core.paths import archive_alias, is_backup_set
+from core.paths import archive_alias, backup_parts, is_backup_set
 from workers import StreamingListWorker, ZpaqWorker
 
                                                               
@@ -104,6 +104,27 @@ class ArchiveLoaderMixin:
         }
         self._arc_cache[key] = entry
         return entry
+
+    def _invalidate_archive_info(self, path: str) -> None:
+        """Сбросить кэш `i`: после прогона число версий и сводка могли измениться."""
+        if not path:
+            return
+        c = self._cache(path)
+        c["info_loaded"] = False
+        c["versions"] = []
+        c["summary"] = None
+
+    def _refresh_archive_info_if_exists(self, path: str) -> None:
+        """Перечитать `i` для существующего архива (в т.ч. после неудачного прогона)."""
+        if not path:
+            return
+        self._invalidate_archive_info(path)
+        alias = archive_alias(path)
+        exists = (
+            bool(backup_parts(alias)) if "?" in alias else Path(alias).is_file()
+        )
+        if exists:
+            self._load_info(alias, quiet=True)
 
                                                                           
 

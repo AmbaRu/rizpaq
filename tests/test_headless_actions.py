@@ -77,19 +77,19 @@ class TestHeadlessActions(unittest.TestCase):
 
     def _run(self, action: str, extra: dict = None, fake_run=None,
              work_extra: dict = None, password: str = None):
-        pass
         job_id = self._make_container(action, extra, password=password,
                                       work_extra=work_extra)
+        return self._run_existing(job_id, fake_run)
+
+    def _run_existing(self, job_id: str, fake_run=None):
         calls = []
 
-        def fake_run_zpaq(cmd, is_cancelled=None, set_proc=None):
+        def fake_run_zpaq(cmd, is_cancelled=None, set_proc=None, priority=None):
             calls.append(list(cmd))
             if fake_run is not None:
                 return fake_run(cmd)
             return 0, "engine output\n"
 
-                                                                       
-                                                                       
         cfg_path = self.dir / "test_config.json"
         cfg_path.write_text(
             json.dumps({"notify_mode": "off"}), encoding="utf-8"
@@ -105,6 +105,14 @@ class TestHeadlessActions(unittest.TestCase):
         ):
             rc = H._headless_task([str(self.rzp), "--job", job_id])
         return rc, calls, job_id
+
+    def _set_last_retention(self, job_id: str, value) -> None:
+        container = T.load_container(self.rzp)
+        for work in container.get("works") or []:
+            for job in work.get("jobs") or []:
+                if job.get("id") == job_id:
+                    job["last_retention"] = value
+        T.save_container(self.rzp, container)
 
     def _job_state(self, job_id: str) -> dict:
         container = T.load_container(self.rzp)
@@ -128,6 +136,24 @@ class TestHeadlessActions(unittest.TestCase):
         self.assertEqual(state.get("run_count"), 1)
         self.assertTrue(state.get("last_run"))
 
+    PID_LOCK = (
+        "26253$ Starting backup @ 2026-12-16 07:37:09\n"
+        "26253! Quit because backup seems running. -space to bypass\n"
+        "0.000s (00:00:00,728,OS REPORT 10.70MB) (with warnings)\n"
+    )
+
+    def test_backup_pid_lock_is_busy_not_ok(self):
+        rc, calls, job_id = self._run(
+            "backup", {"retention_policy": "7d4w12my"},
+            fake_run=lambda cmd: (1, self.PID_LOCK),
+        )
+        self.assertNotEqual(rc, 0)
+        self.assertEqual(len(calls), 1)
+        state = self._job_state(job_id)
+        self.assertEqual(state.get("last_status"), "busy")
+        self.assertFalse(state.get("last_retention"))
+        self.assertEqual(state.get("run_count"), 1)
+
     def test_backup_verify_after_create(self):
         pass
         rc, calls, job_id = self._run("backup", {"verify": "full"})
@@ -141,6 +167,64 @@ class TestHeadlessActions(unittest.TestCase):
         rc, calls, _job = self._run("backup", {"verify": "nonsense"})
         self.assertEqual(rc, 0)
         self.assertEqual(len(calls), 1)
+
+    def _fake_run_with_retention(self, cmd):
+        if cmd[1] == "a":
+            Path(cmd[2]).write_bytes(b"archive")
+        if cmd[1] == "repack":
+            Path(cmd[cmd.index("-to") + 1]).write_bytes(b"kept")
+        return 0, "engine output\n"
+
+    def test_backup_retention_runs_when_due(self):
+        rc, calls, job_id = self._run(
+            "backup",
+            {"retention_policy": "7d4w12my", "retention_every_days": 30},
+            fake_run=self._fake_run_with_retention,
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual([c[1] for c in calls], ["a", "repack", "t"])
+        state = self._job_state(job_id)
+        self.assertEqual(state.get("last_status"), "ok")
+        self.assertEqual(state.get("retention_every_days"), 30)
+        self.assertTrue(state.get("last_retention"))
+
+    def test_backup_retention_skipped_when_recent(self):
+        from core import retention
+
+        job_id = self._make_container(
+            "backup",
+            {"retention_policy": "7d4w12my", "retention_every_days": 30},
+        )
+        self._set_last_retention(job_id, retention.stamp())
+        rc, calls, _ = self._run_existing(job_id)
+        self.assertEqual(rc, 0)
+        self.assertEqual([c[1] for c in calls], ["a"])
+
+    def test_backup_without_policy_skips_retention(self):
+        rc, calls, _ = self._run("backup")
+        self.assertEqual(rc, 0)
+        self.assertEqual([c[1] for c in calls], ["a"])
+
+    def test_backup_retention_failure_marks_error(self):
+        def fake_run(cmd):
+            if cmd[1] == "a":
+                Path(cmd[2]).write_bytes(b"archive")
+            if cmd[1] == "repack":
+                return 2, "repack failed\n"
+            return 0, "engine output\n"
+
+        rc, calls, job_id = self._run(
+            "backup",
+            {"retention_policy": "7d4w12my", "retention_every_days": 0},
+            fake_run=fake_run,
+        )
+        self.assertEqual(rc, 1)
+        self.assertEqual([c[1] for c in calls], ["a", "repack"])
+        state = self._job_state(job_id)
+        self.assertEqual(state.get("last_status"), "error")
+        self.assertFalse(state.get("last_retention"))
+        log_text = Path(str(self.rzp) + ".log").read_text(encoding="utf-8")
+        self.assertIn("repack failed", log_text)
 
     def test_scheduled_backup_makes_second_copy(self):
         pass
@@ -250,7 +334,7 @@ class TestHeadlessActions(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(calls[0][1], "repack")
         self.assertIn("-to", calls[0])
-        self.assertEqual(calls[1][1], "i")
+        self.assertEqual(calls[1][1], "t")
         self.assertEqual(self._job_state(job_id).get("last_status"), "ok")
 
     def test_consolidate_action_uses_merge_command(self):
@@ -349,7 +433,7 @@ class TestHeadlessActions(unittest.TestCase):
         )
         calls = []
 
-        def fake_run_zpaq(cmd, is_cancelled=None, set_proc=None):
+        def fake_run_zpaq(cmd, is_cancelled=None, set_proc=None, priority=None):
             calls.append(list(cmd))
             return fake_run(cmd)
 

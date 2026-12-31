@@ -1,5 +1,5 @@
 
-use crate::tasks::{py_str, py_truthy};
+use crate::tasks::{normalize_threads, py_str, py_truthy};
 use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -260,6 +260,61 @@ fn py_value(settings: &Value, key: &str) -> String {
     py_str(settings.get(key).unwrap_or(&Value::Null))
 }
 
+fn threads_flag(settings: &Value) -> Option<String> {
+    let text = normalize_threads(settings.get("threads"));
+    if text == "auto" {
+        None
+    } else {
+        Some(format!("-t{}", text))
+    }
+}
+
+fn verbose_flag(settings: &Value) -> Option<String> {
+    let mode = settings
+        .get("task_log_mode")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_lowercase();
+    if mode == "full" {
+        Some("-verbose".to_string())
+    } else {
+        None
+    }
+}
+
+pub fn job_extra_flags(settings: &Value) -> Vec<String> {
+    let mut flags: Vec<String> = Vec::new();
+    if let Some(t) = threads_flag(settings) {
+        flags.push(t);
+    }
+    if let Some(v) = verbose_flag(settings) {
+        flags.push(v);
+    }
+    flags
+}
+
+pub(crate) fn insert_before_key(mut cmd: Vec<String>, flags: Vec<String>) -> Vec<String> {
+    if flags.is_empty() {
+        return cmd;
+    }
+    let key_at = cmd
+        .iter()
+        .position(|a| matches!(a.as_str(), "-key" | "-key2" | "-franzen" | "-franzen2"));
+    match key_at {
+        Some(i) => {
+            for (k, flag) in flags.into_iter().enumerate() {
+                cmd.insert(i + k, flag);
+            }
+            cmd
+        }
+        None => {
+            cmd.extend(flags);
+            cmd
+        }
+    }
+}
+
 pub fn build_create_cmd(
     zpaq: &str,
     settings: &Value,
@@ -355,6 +410,7 @@ pub fn build_create_cmd(
         cmd.push("-chunk".to_string());
         cmd.push(py_value(settings, "chunk"));
     }
+    cmd = insert_before_key(cmd, job_extra_flags(settings));
     if let Some(pw) = password {
         if !pw.is_empty() {
             cmd.push("-key".to_string());
@@ -371,6 +427,7 @@ pub fn build_test_cmd(
     test_mode: Option<&str>,
     tmp_dir: Option<&str>,
     sources: &[String],
+    settings: Option<&Value>,
 ) -> Vec<String> {
     let mode = test_mode.unwrap_or("full").trim().to_lowercase();
     let backup = is_backup_set(dest);
@@ -412,6 +469,9 @@ pub fn build_test_cmd(
             }
             _ => {}
         }
+    }
+    if let Some(s) = settings {
+        cmd = insert_before_key(cmd, job_extra_flags(s));
     }
     if let Some(pw) = password {
         if !pw.is_empty() {

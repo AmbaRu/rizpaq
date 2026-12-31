@@ -17,7 +17,6 @@
           ""
         ],
         "dest": "D:\\backup\\arhiv.zpaq",
-        "password_b64": "0YHQtdC60YDQtdGCMTIz",
         "only_masks": [
           "*.doc",
           5,
@@ -129,7 +128,6 @@
         ],
         "dest": "D:\\backup\\arhiv.zpaq",
         "extra_dests": [],
-        "password_b64": "0YHQtdC60YDQtdGCMTIz",
         "only_masks": [
           "*.doc",
           "5",
@@ -151,15 +149,19 @@
             "last_run": "02.01.2026 12:00:00",
             "last_status": "ok",
             "last_reason": null,
+            "last_retention": null,
             "run_count": 7,
             "schedule": {
               "kind": "daily",
               "time": "03:00"
             },
             "task_log_mode": "full",
+            "threads": "auto",
+            "priority": "normal",
             "action": "backup",
             "test_mode": "full",
             "retention_policy": null,
+            "retention_every_days": null,
             "consolidate_output": null,
             "level": [
               "-m256"
@@ -188,8 +190,7 @@
             "par2_enabled": true,
             "par2_options": {
               "redundancy": "10"
-            },
-            "new_password": null
+            }
           },
           {
             "id": "job-test",
@@ -199,12 +200,16 @@
             "last_run": null,
             "last_status": null,
             "last_reason": "par2_damaged",
+            "last_retention": null,
             "run_count": -2,
             "schedule": null,
             "task_log_mode": "short",
+            "threads": "auto",
+            "priority": "normal",
             "action": "test",
             "test_mode": "paranoid",
             "retention_policy": null,
+            "retention_every_days": null,
             "consolidate_output": null,
             "level": null,
             "level_key": null,
@@ -229,8 +234,7 @@
             "chunk": null,
             "copy": null,
             "par2_enabled": null,
-            "par2_options": null,
-            "new_password": null
+            "par2_options": null
           },
           {
             "id": "job-weird",
@@ -240,12 +244,16 @@
             "last_run": null,
             "last_status": null,
             "last_reason": null,
+            "last_retention": null,
             "run_count": 12,
             "schedule": null,
             "task_log_mode": "short",
+            "threads": "auto",
+            "priority": "normal",
             "action": "backup",
             "test_mode": "full",
             "retention_policy": null,
+            "retention_every_days": null,
             "consolidate_output": null,
             "level": null,
             "level_key": null,
@@ -270,8 +278,7 @@
             "chunk": null,
             "copy": null,
             "par2_enabled": null,
-            "par2_options": null,
-            "new_password": null
+            "par2_options": null
           }
         ]
       }
@@ -285,7 +292,7 @@
     ],
     "dest": "D:\\backup\\arhiv.zpaq",
     "extra_dests": [],
-    "password": "секрет123",
+    "password": null,
     "only_masks": [
       "*.doc",
       "5",
@@ -301,6 +308,7 @@
     "action": "backup",
     "test_mode": "full",
     "retention_policy": null,
+    "retention_every_days": null,
     "consolidate_output": null,
     "level": [
       "-m256"
@@ -331,6 +339,8 @@
       "time": "03:00"
     },
     "task_log_mode": "full",
+    "threads": "auto",
+    "priority": "normal",
     "par2_enabled": true,
     "par2_options": {
       "redundancy": "10"

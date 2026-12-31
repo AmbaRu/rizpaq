@@ -103,6 +103,50 @@ def get_password(archive_path: str, passphrase=None, cache: bool = False):
     return None
 
 
+_PRESENCE_CACHE = {"stamp": None, "values": {}}
+
+
+def _store_stamp():
+    stamp = []
+    for path in (_secrets_path(), _store_path()):
+        try:
+            info = path.stat()
+            stamp.append((str(path), info.st_mtime_ns, info.st_size))
+        except OSError:
+            stamp.append((str(path), None, None))
+    return tuple(stamp)
+
+
+def has_password(archive_path: str) -> bool:
+    """Есть ли пароль для архива — только чтение, без миграции.
+
+    Нужно интерфейсу: после перехода на secrets.dat поле password_b64 в
+    контейнере больше не хранится, и проверять наличие пароля по нему нельзя.
+    Результат кэшируется до изменения файлов хранилищ: дашборд спрашивает
+    про каждый архив и каждое задание, а чтение secrets.dat — это DPAPI.
+    """
+    cache = _PRESENCE_CACHE
+    stamp = _store_stamp()
+    if cache["stamp"] != stamp:
+        cache["stamp"] = stamp
+        cache["values"] = {}
+    key = legacy_key(archive_path)
+    if key in cache["values"]:
+        return cache["values"][key]
+    found = False
+    try:
+        if secret_store.get_archive_password(_key_for(archive_path),
+                                             _secrets_path()):
+            found = True
+    except Exception as exc:
+        _report(f"не удалось прочитать secrets.dat: "
+                f"{type(exc).__name__}: {exc}")
+    if not found:
+        found = bool(_legacy_read().get(key))
+    cache["values"][key] = found
+    return found
+
+
 def set_password(archive_path: str, password) -> None:
     try:
         secret_store.set_archive_password(

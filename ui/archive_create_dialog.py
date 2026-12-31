@@ -75,10 +75,11 @@ from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
     QFormLayout, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog,
     QLabel, QLineEdit, QListWidget, QMessageBox, QPlainTextEdit, QPushButton,
-    QScrollArea, QTabWidget, QVBoxLayout,
+    QScrollArea, QSpinBox, QTabWidget, QVBoxLayout,
     QWidget,
 )
 
+from core import retention
 from core.zpaq_cli import checksize_for_append
 from ui.i18n import tr
 from ui.par2_options import Par2OptionsWidget
@@ -618,6 +619,50 @@ class ArchiveCreateDialog(QDialog):
         chr_.addWidget(self._chunk_combo, 1)
         al.addRow(chr_)
 
+        rr = QHBoxLayout()
+        self._opt_retention = QCheckBox(tr("create.opt_retention"))
+        self._opt_retention.setToolTip(tr("tip.retention_policy"))
+        self._retention_policy_edit = QLineEdit()
+        self._retention_policy_edit.setPlaceholderText(retention.DEFAULT_POLICY)
+        self._retention_policy_edit.setToolTip(tr("tip.retention_policy"))
+        self._retention_days_spin = QSpinBox()
+        self._retention_days_spin.setRange(0, 3650)
+        self._retention_days_spin.setValue(retention.DEFAULT_EVERY_DAYS)
+        self._retention_days_spin.setToolTip(tr("tip.retention_every_days"))
+        rr.addWidget(self._opt_retention)
+        rr.addWidget(self._retention_policy_edit, 1)
+        rr.addWidget(QLabel(tr("create.retention_every")))
+        rr.addWidget(self._retention_days_spin)
+        al.addRow(rr)
+        self._opt_retention.toggled.connect(self._on_retention_toggled)
+        self._on_retention_toggled(False)
+
+        lr = QHBoxLayout()
+        self._log_mode_combo = QComboBox()
+        self._log_mode_combo.addItem(tr("check.log_short"), "short")
+        self._log_mode_combo.addItem(tr("check.log_full"), "full")
+        self._log_mode_combo.addItem(tr("check.log_none"), "none")
+        self._log_mode_combo.setToolTip(tr("tip.task_log_mode"))
+        lr.addWidget(QLabel(tr("check.log_mode")))
+        lr.addWidget(self._log_mode_combo, 1)
+        al.addRow(lr)
+
+        th = QHBoxLayout()
+        self._threads_spin = QSpinBox()
+        self._threads_spin.setRange(0, 256)
+        self._threads_spin.setSpecialValueText(tr("create.threads_auto"))
+        self._threads_spin.setValue(0)
+        th.addWidget(QLabel(tr("create.threads")))
+        th.addWidget(self._threads_spin)
+        self._priority_combo = QComboBox()
+        self._priority_combo.addItem(tr("create.priority_normal"), "normal")
+        self._priority_combo.addItem(tr("create.priority_below"), "below")
+        self._priority_combo.addItem(tr("create.priority_low"), "low")
+        th.addSpacing(12)
+        th.addWidget(QLabel(tr("create.priority")))
+        th.addWidget(self._priority_combo, 1)
+        al.addRow(th)
+
         av.addLayout(al)
         av.addStretch(1)
 
@@ -697,6 +742,12 @@ class ArchiveCreateDialog(QDialog):
             tr("tip.create_mode_no_sfx") if is_backup else "")
         self._opt_par2.setToolTip(
             tr("tip.create_mode_par2_volumes") if is_backup else "")
+
+    def _on_retention_toggled(self, checked):
+        self._retention_policy_edit.setEnabled(bool(checked))
+        self._retention_days_spin.setEnabled(bool(checked))
+        if checked and not self._retention_policy_edit.text().strip():
+            self._retention_policy_edit.setText(retention.DEFAULT_POLICY)
 
     def _on_level_changed(self, _i):
         self._method_group.setVisible(self._level_combo.currentData() == "method")
@@ -1128,6 +1179,12 @@ class ArchiveCreateDialog(QDialog):
         work_title = self._work_title_edit.text().strip()
         job_title = self._job_title_edit.text().strip()
 
+        retention_policy = ""
+        retention_every_days = 0
+        if self._opt_retention.isChecked():
+            retention_policy = self._retention_policy_edit.text().strip()
+            retention_every_days = int(self._retention_days_spin.value())
+
         s = {
             "sources": sources, "dest": dest, "password": p1 or None,
             "extra_dests": [
@@ -1157,6 +1214,14 @@ class ArchiveCreateDialog(QDialog):
             "sfx": sfx, "chunk": chunk,
             "create_mode": create_mode,
             "par2_enabled": par2_enabled,
+            "retention_policy": retention_policy,
+            "retention_every_days": retention_every_days,
+            "task_log_mode": self._log_mode_combo.currentData() or "short",
+            "threads": (
+                str(self._threads_spin.value())
+                if self._threads_spin.value() > 0 else "auto"
+            ),
+            "priority": self._priority_combo.currentData() or "normal",
         }
         if par2_enabled:
                                                                      
@@ -1275,6 +1340,32 @@ class ArchiveCreateDialog(QDialog):
         self._par2_options = dict(raw_par2) if isinstance(raw_par2, dict) else {}
         self._par2_apply(self._par2_options)
         self._opt_par2.setChecked(bool(s.get("par2_enabled", False)))
+        rpol = str(s.get("retention_policy") or "").strip()
+        self._retention_policy_edit.setText(rpol)
+        self._opt_retention.setChecked(bool(rpol))
+        try:
+            rdays = int(s.get("retention_every_days"))
+        except (TypeError, ValueError):
+            rdays = retention.DEFAULT_EVERY_DAYS
+        if rdays < 0:
+            rdays = retention.DEFAULT_EVERY_DAYS
+        self._retention_days_spin.setValue(rdays)
+        self._on_retention_toggled(bool(rpol))
+        mode_l = str(s.get("task_log_mode") or "short")
+        for i in range(self._log_mode_combo.count()):
+            if self._log_mode_combo.itemData(i) == mode_l:
+                self._log_mode_combo.setCurrentIndex(i)
+                break
+        try:
+            threads_n = int(str(s.get("threads") or "auto"))
+        except (TypeError, ValueError):
+            threads_n = 0
+        self._threads_spin.setValue(threads_n if 0 < threads_n <= 256 else 0)
+        prio = str(s.get("priority") or "normal")
+        for i in range(self._priority_combo.count()):
+            if self._priority_combo.itemData(i) == prio:
+                self._priority_combo.setCurrentIndex(i)
+                break
         if s.get("method_params"):
             self._set_method_params(s["method_params"])
         self._schedule = s.get("schedule")
@@ -1292,6 +1383,13 @@ class ArchiveCreateDialog(QDialog):
             return False
         if not settings.get("dest"):
             QMessageBox.warning(self, tr("create.dialog_title"), tr("create.dest_required"))
+            return False
+        policy = str(settings.get("retention_policy") or "").strip()
+        if self._opt_retention.isChecked() and (
+            not policy or not retention.valid_policy(policy)
+        ):
+            QMessageBox.warning(self, tr("retention.title"),
+                                tr("retention.bad_policy"))
             return False
         return True
 

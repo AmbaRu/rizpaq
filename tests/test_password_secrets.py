@@ -81,5 +81,63 @@ class TestJobSecretFields(unittest.TestCase):
             self.assertNotIn("password_b64", work)
 
 
+class TestWorkPasswordPresence(unittest.TestCase):
+    """Индикатор «пароль задан» должен смотреть в secrets.dat, а не в
+    устаревшее поле password_b64 (после перехода на хранилище оно пустое)."""
+
+    def test_secret_store_and_legacy_are_seen(self):
+        import base64
+        import json
+
+        from core import password_store, secret_store
+        from core.archive_id import legacy_key
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            secrets = tmp / "secrets.dat"
+            legacy = tmp / "archive_passwords.json"
+            with mock.patch.object(
+                secret_store, "default_path", return_value=secrets
+            ), mock.patch.object(
+                password_store, "_store_path", return_value=legacy
+            ):
+                self.assertFalse(password_store.has_password("D:/none.zpaq"))
+
+                password_store.set_password("D:/one.zpaq", "pw-one")
+                self.assertTrue(password_store.has_password("D:/one.zpaq"))
+                self.assertFalse(password_store.has_password("D:/two.zpaq"))
+
+                encoded = base64.b64encode(b"pw-two").decode("ascii")
+                legacy.write_text(
+                    json.dumps({legacy_key("D:/two.zpaq"): encoded}),
+                    encoding="utf-8",
+                )
+                self.assertTrue(password_store.has_password("D:/two.zpaq"))
+
+                # Проверка только читает: миграции в хранилище быть не должно.
+                archives = secret_store.load(secrets).get("archives") or {}
+                self.assertNotIn(
+                    "path:" + legacy_key("D:/two.zpaq"), archives
+                )
+
+    def test_cache_follows_store_changes(self):
+        from core import password_store, secret_store
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            secrets = tmp / "secrets.dat"
+            with mock.patch.object(
+                secret_store, "default_path", return_value=secrets
+            ), mock.patch.object(
+                password_store, "_store_path",
+                return_value=tmp / "archive_passwords.json",
+            ):
+                self.assertFalse(password_store.has_password("D:/x.zpaq"))
+                password_store.set_password("D:/x.zpaq", "pw")
+                self.assertTrue(password_store.has_password("D:/x.zpaq"))
+                password_store.set_password("D:/x.zpaq", None)
+                self.assertFalse(password_store.has_password("D:/x.zpaq"))
+
+
 if __name__ == "__main__":
     unittest.main()

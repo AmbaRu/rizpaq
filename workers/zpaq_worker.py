@@ -12,8 +12,9 @@ class ZpaqWorker(StreamingZpaqThread):
     result = Signal(dict)
 
     def __init__(self, kind: str, cmd, context=None, parent=None, cwd=None,
-                 stdin_text=None):
-        super().__init__(cmd, parent, cwd=cwd, stdin_text=stdin_text)
+                 stdin_text=None, priority="normal"):
+        super().__init__(cmd, parent, cwd=cwd, stdin_text=stdin_text,
+                         priority=priority)
         self.kind = kind
         self.context = context or {}
 

@@ -179,7 +179,10 @@ def looks_like_password_error(text: str) -> bool:
  
                                                                      
                                                    
-_BUSY_MARKER = "another zpaqfranz is running"
+_BUSY_MARKERS = (
+    "another zpaqfranz is running",
+    "backup seems running",
+)
 
 
 def looks_like_busy_error(text: str) -> bool:
@@ -198,7 +201,12 @@ def looks_like_busy_error(text: str) -> bool:
 
 
 
-    return _BUSY_MARKER in (text or "").lower()
+    return any(marker in (text or "").lower()
+               for marker in _BUSY_MARKERS)
+
+
+def backup_seems_running(text: str) -> bool:
+    return "backup seems running" in (text or "").lower()
 
 
                                                                              
@@ -380,12 +388,13 @@ def _close_pipe(proc) -> None:
                                                                              
                   
                                                                              
-def _popen_kwargs() -> dict:
-    kwargs: dict = {}
+def _popen_kwargs(priority: str = "normal") -> dict:
+    from core.proc_priority import priority_flags
 
-    if os.name == "nt":
-                                                  
-        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    kwargs: dict = {}
+    flags = priority_flags(priority)
+    if flags:
+        kwargs["creationflags"] = flags
 
     return kwargs
 
@@ -444,6 +453,7 @@ def run_zpaq(
     cmd: list,
     is_cancelled: Optional[Callable[[], bool]] = None,
     set_proc: Optional[Callable] = None,
+    priority: str = "normal",
 ) -> tuple:
     pass
 
@@ -472,7 +482,8 @@ def run_zpaq(
                                                                            
                                                         
     try:
-        return _run_prepared(cmd, cwd, is_cancelled, set_proc, env_secrets)
+        return _run_prepared(cmd, cwd, is_cancelled, set_proc, env_secrets,
+                             priority)
     finally:
         drop_substitutes(subs)
 
@@ -483,11 +494,12 @@ def _run_prepared(
     is_cancelled: Optional[Callable[[], bool]],
     set_proc: Optional[Callable],
     env_secrets: Optional[dict] = None,
+    priority: str = "normal",
 ) -> tuple:
     pass
 
     try:
-        popen_kwargs = _popen_kwargs()
+        popen_kwargs = _popen_kwargs(priority)
         if env_secrets:
             proc_env = os.environ.copy()
             proc_env.update(env_secrets)

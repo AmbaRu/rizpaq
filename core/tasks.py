@@ -141,8 +141,14 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
                                                                   
                                                                     
                                                      
-from core.container_lock import ContainerLockBusy, container_lock
+from core.container_lock import (
+    ContainerLockBusy,
+    container_is_locked,
+    container_lock,
+)
 from core import password_store
+from core.job_options import normalize_threads
+from core.proc_priority import normalize_priority
 
 __all__ = [
     "CONTAINER_FORMAT",
@@ -266,6 +272,7 @@ PERSISTED_JOB_FIELDS = (
     "action",
     "test_mode",
     "retention_policy",
+    "retention_every_days",
     "consolidate_output",
     "level",
     "level_key",
@@ -291,6 +298,8 @@ PERSISTED_JOB_FIELDS = (
     "copy",
     "schedule",
     "task_log_mode",
+    "threads",
+    "priority",
     "par2_enabled",
     "par2_options",
 )
@@ -529,6 +538,14 @@ def _norm_test_mode(value) -> str:
     return value if value in TEST_MODES else TEST_MODE_FULL
 
 
+def _norm_threads(value) -> str:
+    return normalize_threads(value)
+
+
+def _norm_priority(value) -> str:
+    return normalize_priority(value)
+
+
 def _norm_par2_size(value) -> Optional[int]:
     pass
 
@@ -745,9 +762,12 @@ def _normalise_job(j: dict) -> Optional[dict]:
                                                             
                                                                      
         "last_reason": _norm_reason(j.get("last_reason")),
+        "last_retention": _normalize_date(j.get("last_retention")),
         "run_count": _norm_run_count(j.get("run_count")),
         "schedule": j.get("schedule") if isinstance(j.get("schedule"), dict) else None,
         "task_log_mode": j.get("task_log_mode") if j.get("task_log_mode") in LOG_MODES else LOG_MODE_SHORT,
+        "threads": _norm_threads(j.get("threads")),
+        "priority": _norm_priority(j.get("priority")),
                                                                       
                                                                      
         "action": _norm_action(j.get("action")),
@@ -757,7 +777,8 @@ def _normalise_job(j: dict) -> Optional[dict]:
         "test_mode": _norm_test_mode(j.get("test_mode")),
     }
     for key in PERSISTED_JOB_FIELDS:
-        if key in ("schedule", "task_log_mode", "action", "test_mode"):
+        if key in ("schedule", "task_log_mode", "threads", "priority",
+                   "action", "test_mode"):
             continue
         job[key] = j.get(key)
     return job
@@ -791,6 +812,15 @@ def load_container(path) -> dict:
     normalised = _validate(data)
     if normalised is None:
         return empty_container()
+    # Контейнер, сохранённый до перехода на secrets.dat, держит пароль в
+    # password_b64; _validate его отбрасывает, поэтому переносим в хранилище
+    # до того, как файл будет перезаписан. Если контейнер занят прогоном,
+    # не ждём блокировку — перенос сделает раннер или следующий запуск.
+    if "password_b64" in text and not container_is_locked(p):
+        try:
+            migrate_work_passwords(p)
+        except Exception:
+            pass
     return normalised
 
 
@@ -1047,9 +1077,12 @@ def add_job(container: dict, work_id: str, settings: dict) -> Optional[dict]:
         ),
         "action": _norm_action(settings.get("action")),
         "test_mode": _norm_test_mode(settings.get("test_mode")),
+        "threads": _norm_threads(settings.get("threads")),
+        "priority": _norm_priority(settings.get("priority")),
     }
     for key in PERSISTED_JOB_FIELDS:
-        if key in ("schedule", "task_log_mode", "action", "test_mode"):
+        if key in ("schedule", "task_log_mode", "threads", "priority",
+                   "action", "test_mode"):
             continue
                                                              
         if key in _RUNTIME_ONLY_KEYS:
@@ -1093,6 +1126,12 @@ def update_job(container: dict, job_id: str, **fields) -> Optional[dict]:
         if key == "test_mode":
             job["test_mode"] = _norm_test_mode(value)
             continue
+        if key == "threads":
+            job["threads"] = _norm_threads(value)
+            continue
+        if key == "priority":
+            job["priority"] = _norm_priority(value)
+            continue
         if key in PERSISTED_JOB_FIELDS:
             job[key] = value
     job["modified"] = _now()
@@ -1113,6 +1152,14 @@ def migrate_work_passwords(path) -> int:
     target = Path(str(path))
     if not target.is_file():
         return 0
+    try:
+        with container_lock(target):
+            return _migrate_work_passwords_locked(target)
+    except ContainerLockBusy:
+        return 0
+
+
+def _migrate_work_passwords_locked(target: Path) -> int:
     try:
         raw = json.loads(target.read_text(encoding="utf-8"))
     except Exception:

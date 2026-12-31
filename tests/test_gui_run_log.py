@@ -17,6 +17,8 @@
 import tempfile
 import unittest
 
+from pathlib import Path
+
 from core import tasks as T
 from core.run_history import log_path_for, parse_log
 from ui.archive_actions import ArchiveActionsMixin
@@ -132,6 +134,45 @@ class TestGuiRunLog(unittest.TestCase):
         entries = self._entries()
         self.assertEqual(len(entries), 2)
         self.assertTrue(all(e.status == "ok" for e in entries))
+
+
+class TestGuiArchiveLog(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = T.container_path(self.tmp.name)
+        self.dest = str(Path(self.tmp.name) / "arc.zpaq")
+        c = T.empty_container()
+        w = T.add_work(c, "Работа", ["D:/Dasha"], self.dest)
+        self.job = T.add_job(c, w["id"], {
+            "title": "Задание", "action": "backup",
+        })
+        T.save_container(self.path, c)
+        self.container = c
+        self.arc_log = Path(self.tmp.name) / "arc.log"
+
+    def _write(self, output):
+        host = _FakeHost(self.container, self.path)
+        ArchiveActionsMixin._write_run_log_record(
+            host, str(self.path), self.job["id"], "ok", 0, output)
+
+    def _set_mode(self, mode):
+        found = T.find_job(self.container, self.job["id"])
+        found[1]["task_log_mode"] = mode
+        T.save_container(self.path, self.container)
+
+    def test_full_mode_writes_archive_log(self):
+        self._set_mode("full")
+        self._write("line one\nline two\n")
+        text = self.arc_log.read_text(encoding="utf-8")
+        self.assertIn("line one", text)
+        self.assertIn("line two", text)
+        self.assertRegex(text, r"\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\] ")
+
+    def test_short_mode_leaves_no_archive_log(self):
+        self._set_mode("short")
+        self._write("line one\n")
+        self.assertFalse(self.arc_log.exists())
 
 
 if __name__ == "__main__":

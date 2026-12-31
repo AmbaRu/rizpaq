@@ -9,6 +9,22 @@ fn fixtures_dir() -> PathBuf {
         .join("fixtures")
 }
 
+// job_to_runnable_settings читает пароль из secrets.dat / archive_passwords.json.
+// Чтобы результат не зависел от машины разработчика, подменяем каталог настроек
+// пустым временным: cfg::config_path() смотрит ZPAQ_GUI_CONFIG первым.
+fn isolate_config(tag: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!(
+        "rizpaq_parity_{}_{}",
+        tag,
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("создать временный каталог настроек");
+    let path = dir.join("zpaq_gui.json");
+    std::env::set_var("ZPAQ_GUI_CONFIG", &path);
+    path
+}
+
 fn load_fixture(name: &str) -> Option<Value> {
     let path = fixtures_dir().join(name);
     if !path.exists() {
@@ -86,6 +102,7 @@ fn test_cmd_matches_python() {
             test_mode,
             tmp_dir,
             &sources,
+            case.get("settings"),
         );
         assert_eq!(got, expected, "test-кейс {}", name);
         checked += 1;
@@ -102,6 +119,7 @@ fn container_normalization_matches_python() {
     assert_eq!(got, expected, "нормализация контейнера");
 
     let job_id = case["job_id"].as_str().expect("job_id");
+    isolate_config("container");
     let (work, job) = tasks::find_job(&got, job_id)
         .unwrap_or_else(|| panic!("задание {} не найдено в нормализованном контейнере", job_id));
     let got_settings = tasks::job_to_runnable_settings(work, job);
@@ -156,6 +174,7 @@ fn restore_mode_and_copy_failed_reason_survive_container_roundtrip() {
     let mut container = tasks::validate(&raw).expect("валидный контейнер");
     let work = container["works"][0].clone();
     let job = work["jobs"][0].clone();
+    isolate_config("restore");
     let settings = tasks::job_to_runnable_settings(&work, &job);
     assert_eq!(
         settings["test_mode"].as_str(),

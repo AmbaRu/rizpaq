@@ -47,7 +47,7 @@ class TestRunZpaqEnv(unittest.TestCase):
              mock.patch.object(ZC, "drop_substitutes", lambda *a: None), \
              mock.patch.object(ZC, "_run_prepared", return_value=(0, "ok")) as run:
             ZC.run_zpaq(cmd)
-        passed_cmd, _cwd, _cancel, _set_proc, env = run.call_args.args
+        passed_cmd, _cwd, _cancel, _set_proc, env, _priority = run.call_args.args
         self.assertEqual(passed_cmd, ["zpaqfranz", "a", "a.zpaq"])
         self.assertEqual(env, {"FRANZKEY": "secret"})
         self.assertEqual(os.environ, before)

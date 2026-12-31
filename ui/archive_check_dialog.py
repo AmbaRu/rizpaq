@@ -63,13 +63,16 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFormLayout,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QSpinBox,
     QVBoxLayout,
 )
 
+from core.password_store import has_password
 from ui.i18n import tr
 from ui.test_modes import (
     combo_entries as test_mode_combo_entries,
@@ -118,15 +121,15 @@ class ArchiveCheckDialog(QDialog):
                                                                     
                                                                       
                                                 
-        pw_set = bool(self._work.get("password_b64"))
-        pw_label = QLabel(
+        pw_set = has_password(str(self._work.get("dest") or ""))
+        self._pwd_status = QLabel(
             tr("check.password_set") if pw_set else tr("check.password_not_set")
         )
                                                                      
                                                                   
                                                                   
-        pw_label.setToolTip(tr("tip.password"))
-        info.addRow(tr("check.password"), pw_label)
+        self._pwd_status.setToolTip(tr("tip.password"))
+        info.addRow(tr("check.password"), self._pwd_status)
 
         layout.addLayout(info)
 
@@ -174,6 +177,21 @@ class ArchiveCheckDialog(QDialog):
         self._log_combo.addItem(tr("check.log_full"), "full")
         self._log_combo.addItem(tr("check.log_none"), "none")
         form.addRow(tr("check.log_mode"), self._log_combo)
+
+        options = QHBoxLayout()
+        self._threads_spin = QSpinBox()
+        self._threads_spin.setRange(0, 256)
+        self._threads_spin.setSpecialValueText(tr("create.threads_auto"))
+        self._threads_spin.setValue(0)
+        options.addWidget(QLabel(tr("create.threads")))
+        options.addWidget(self._threads_spin)
+        self._priority_combo = QComboBox()
+        self._priority_combo.addItem(tr("create.priority_normal"), "normal")
+        self._priority_combo.addItem(tr("create.priority_below"), "below")
+        self._priority_combo.addItem(tr("create.priority_low"), "low")
+        options.addWidget(QLabel(tr("create.priority")))
+        options.addWidget(self._priority_combo, 1)
+        form.addRow(options)
 
         layout.addLayout(form)
 
@@ -223,6 +241,17 @@ class ArchiveCheckDialog(QDialog):
                 self._log_combo.setCurrentIndex(i)
                 break
 
+        try:
+            threads_n = int(str(s.get("threads") or "auto"))
+        except (TypeError, ValueError):
+            threads_n = 0
+        self._threads_spin.setValue(threads_n if 0 < threads_n <= 256 else 0)
+        priority = str(s.get("priority") or "normal")
+        for i in range(self._priority_combo.count()):
+            if self._priority_combo.itemData(i) == priority:
+                self._priority_combo.setCurrentIndex(i)
+                break
+
         self._schedule = s.get("schedule")
 
     def _collect_settings(self) -> dict:
@@ -253,6 +282,12 @@ class ArchiveCheckDialog(QDialog):
             "not_masks": list(self._work.get("not_masks") or []),
             "comment": self._work.get("comment") or "",
             "task_log_mode": self._log_combo.currentData() or "short",
+            "threads": (
+                str(self._threads_spin.value())
+                if self._threads_spin.value() > 0
+                else "auto"
+            ),
+            "priority": self._priority_combo.currentData() or "normal",
         }
         if self._schedule:
             s["schedule"] = self._schedule

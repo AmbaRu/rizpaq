@@ -1,11 +1,146 @@
 
 use std::fs::OpenOptions;
 use std::io::Write;
+use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 const PASSWORD_VALUE_FLAGS: &[&str] = &["-key"];
 const PASSWORD_INLINE_PREFIX: &str = "-p";
 const MASK: &str = "***";
+pub const DEFAULT_ARCHIVE_LOG_MAX_BYTES: u64 = 10 * 1024 * 1024;
+const LOG_TIME_FMT: &str = "%Y-%m-%d %H:%M:%S";
+const LOG_FLAGS: &[&str] = &[
+    "-key", "-key2", "-franzen", "-franzen2", "-mailpassword", "-password",
+];
+
+fn mask_log_line(line: &str, password: Option<&str>) -> String {
+    let chars: Vec<char> = line.chars().collect();
+    let mut tokens: Vec<(usize, usize)> = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i].is_whitespace() {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < chars.len() && !chars[i].is_whitespace() {
+            i += 1;
+        }
+        tokens.push((start, i));
+    }
+    let mut ranges: Vec<(usize, usize)> = Vec::new();
+    for (idx, (s, e)) in tokens.iter().enumerate() {
+        let token: String = chars[*s..*e].iter().collect();
+        if LOG_FLAGS.contains(&token.as_str()) {
+            if let Some((ns, ne)) = tokens.get(idx + 1) {
+                ranges.push((*ns, *ne));
+            }
+            continue;
+        }
+        if let Some(pw) = password {
+            if pw.is_empty() {
+                continue;
+            }
+            if token == pw {
+                ranges.push((*s, *e));
+            } else if token.starts_with(PASSWORD_INLINE_PREFIX)
+                && &token[PASSWORD_INLINE_PREFIX.len()..] == pw
+            {
+                ranges.push((*s + PASSWORD_INLINE_PREFIX.len(), *e));
+            }
+        }
+    }
+    if ranges.is_empty() {
+        return line.to_string();
+    }
+    ranges.sort();
+    let mut out = String::new();
+    let mut last = 0;
+    for (s, e) in ranges {
+        if s < last {
+            continue;
+        }
+        out.extend(chars[last..s].iter());
+        out.push_str(MASK);
+        last = e;
+    }
+    out.extend(chars[last..].iter());
+    out
+}
+
+pub fn archive_log_path(archive: &str) -> Option<PathBuf> {
+    let text = archive.trim();
+    if text.is_empty() || text.contains('?') {
+        return None;
+    }
+    let p = Path::new(text);
+    Some(p.with_extension("log"))
+}
+
+fn bound_archive_log(path: &Path, max_bytes: u64) {
+    if max_bytes == 0 {
+        return;
+    }
+    let size = match std::fs::metadata(path) {
+        Ok(m) => m.len(),
+        Err(_) => return,
+    };
+    if size <= max_bytes {
+        return;
+    }
+    let data = match std::fs::read(path) {
+        Ok(d) => d,
+        Err(_) => return,
+    };
+    let start = data.len().saturating_sub(max_bytes as usize);
+    let mut tail = &data[start..];
+    if start > 0 {
+        if let Some(nl) = tail.iter().position(|b| *b == b'\n') {
+            tail = &tail[nl + 1..];
+        }
+    }
+    let tmp = path.with_extension("log.tmp");
+    if std::fs::write(&tmp, tail).is_ok() {
+        let _ = std::fs::rename(&tmp, path);
+    }
+}
+
+pub fn write_archive_log(
+    dest: &str,
+    output: &str,
+    settings: &Value,
+    password: Option<&str>,
+) -> Option<PathBuf> {
+    let mode = settings
+        .get("task_log_mode")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_lowercase();
+    if mode != "full" {
+        return None;
+    }
+    if output.is_empty() {
+        return None;
+    }
+    let path = archive_log_path(dest)?;
+    let stamp = chrono::Local::now().format(LOG_TIME_FMT).to_string();
+    let mut buf = String::new();
+    for raw in output.replace('\r', "\n").lines() {
+        buf.push('[');
+        buf.push_str(&stamp);
+        buf.push_str("] ");
+        buf.push_str(&mask_log_line(raw, password));
+        buf.push('\n');
+    }
+    if buf.is_empty() {
+        return None;
+    }
+    let mut file = OpenOptions::new().create(true).append(true).open(&path).ok()?;
+    file.write_all(buf.as_bytes()).ok()?;
+    bound_archive_log(&path, DEFAULT_ARCHIVE_LOG_MAX_BYTES);
+    Some(path)
+}
 
 pub fn mask_secrets(cmd: &[String], password: Option<&str>) -> Vec<String> {
     let pw = match password {

@@ -7,9 +7,9 @@ Rizpaq puts the full power of [zpaqfranz](https://github.com/fcorbelli/zpaqfranz
 No console. No scripts. No setup: three engines — zpaqfranz, 7-Zip and PAR2 — are already inside.
 
 
-**Current release: 3.6.0** · Windows 10/11 · 12 languages · runs portable from a USB stick
+**Current release: 3.7.0** · Windows 10/11 · 12 languages · runs portable from a USB stick
 
-**New in 3.6.0:** **Archive → Check all…** walks the whole archive catalog and verifies every archive in one window — size, backup age, PAR2 state and the engine's own explanation for each failure, with an HTML report to keep. Version 3.5.0 moved all passwords and tokens into a DPAPI-protected vault.
+**New in 3.7.0:** scheduled jobs can keep a **full engine log** next to the archive, pass **`-tN` threads** and run at **below-normal or low priority**, so a nightly backup leaves a complete record and no longer fights your work for the CPU; the task runner now takes and stores archive passwords in the same vault as the app. Version 3.6.0 added **Archive → Check all…** with an HTML report.
 
 ---
 

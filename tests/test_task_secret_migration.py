@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import json
 import shutil
 import sys
 import tempfile
@@ -61,6 +62,48 @@ class TestTaskSecrets(unittest.TestCase):
             T.job_to_runnable_settings(loaded["works"][0], {})["password"],
             "OldSecret",
         )
+
+    def test_load_container_migrates_password_b64(self):
+        container = T.empty_container()
+        work = T.add_work(container, "W", ["D:/src"], "D:/a.zpaq")
+        work["password_b64"] = base64.b64encode(
+            b"OldSecret").decode("ascii")
+        path = T.container_path(str(self.dir))
+        T.save_container(path, container)
+
+        loaded = T.load_container(str(path))
+
+        self.assertEqual(
+            T.job_to_runnable_settings(loaded["works"][0], {})["password"],
+            "OldSecret",
+        )
+        self.assertNotIn("password_b64", path.read_text(encoding="utf-8"))
+
+    def test_load_container_leaves_plain_container_alone(self):
+        container = T.empty_container()
+        work = T.add_work(container, "W", ["D:/src"], "D:/a.zpaq")
+        T.add_job(container, work["id"], {"title": "J"})
+        path = T.container_path(str(self.dir))
+        T.save_container(path, container)
+        before = path.read_text(encoding="utf-8")
+
+        T.load_container(str(path))
+
+        self.assertEqual(path.read_text(encoding="utf-8"), before)
+
+    def test_migration_gives_up_on_busy_container(self):
+        container = T.empty_container()
+        work = T.add_work(container, "W", ["D:/src"], "D:/a.zpaq")
+        work["password_b64"] = base64.b64encode(
+            b"OldSecret").decode("ascii")
+        path = T.container_path(str(self.dir))
+        T.save_container(path, container)
+
+        with mock.patch.object(T, "container_lock",
+                               side_effect=T.ContainerLockBusy("занят")):
+            self.assertEqual(T.migrate_work_passwords(str(path)), 0)
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        self.assertIn("password_b64", saved["works"][0])
 
 
 if __name__ == "__main__":

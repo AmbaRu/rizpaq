@@ -69,6 +69,7 @@ from core.proc_health import (
     make_cpu_reader,
     wait_bounded,
 )
+from core.proc_priority import normalize_priority
 
 from PySide6.QtCore import QThread, Signal
 
@@ -155,11 +156,14 @@ POLL_INTERVAL = 0.05
 _PASSWORD_PROMPT = re.compile(rb"Enter AES password", re.IGNORECASE)
 
 
-def popen_kwargs() -> dict:
+def popen_kwargs(priority: str = "normal") -> dict:
     pass
+    from core.proc_priority import priority_flags
+
     kw = {}
-    if os.name == "nt":
-        kw["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    flags = priority_flags(priority)
+    if flags:
+        kw["creationflags"] = flags
     return kw
 
 
@@ -326,13 +330,18 @@ class StreamingZpaqThread(QThread):
     progress_info = Signal(dict)
     line_received = Signal(str)
 
-    def __init__(self, cmd, parent=None, cwd=None, stdin_text=None):
+    def __init__(self, cmd, parent=None, cwd=None, stdin_text=None,
+                 priority="normal"):
         super().__init__(parent)
         self.cmd = cmd
         self.cwd = cwd                                     
         self.stdin_text = stdin_text
+        self.priority = normalize_priority(priority)
         self._cancel = False
         self._proc = None
+
+    def _popen_kwargs(self) -> dict:
+        return popen_kwargs(self.priority)
 
     def cancel_request(self):
         pass
@@ -411,7 +420,7 @@ class StreamingZpaqThread(QThread):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 cwd=run_cwd,                               
-                **popen_kwargs(),
+                **self._popen_kwargs(),
             )
             self._proc = p
             if self.stdin_text is not None and p.stdin is not None:

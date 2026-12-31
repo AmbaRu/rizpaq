@@ -294,7 +294,10 @@ class TestLocales(unittest.TestCase):
         "tip.create_mode",
         "tip.create_mode_no_sfx",
         "tip.create_mode_par2_volumes",
-        "retention.backup",
+        "create.opt_retention",
+        "create.retention_every",
+        "tip.retention_policy",
+        "tip.retention_every_days",
         "consolidate.backup_name",
     )
 

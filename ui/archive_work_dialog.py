@@ -81,6 +81,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from core.password_store import has_password
 from ui.i18n import tr
 from ui.qt_compat import PASSWORD_ECHO
 
@@ -226,7 +227,7 @@ class ArchiveWorkDialog(QDialog):
             return False
         if self._password_action == "set":
             return bool(self._password_value)
-        return bool(self._work.get("password_b64"))
+        return has_password(str(self._work.get("dest") or ""))
 
     def _password_status_text(self) -> str:
         return (

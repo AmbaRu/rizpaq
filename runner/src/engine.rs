@@ -7,6 +7,17 @@ use std::os::windows::process::CommandExt;
 use std::process::{Child, Command, Stdio};
 
 pub(crate) const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+pub(crate) const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x0000_4000;
+pub(crate) const IDLE_PRIORITY_CLASS: u32 = 0x0000_0040;
+
+pub fn priority_flags(priority: &str) -> u32 {
+    let extra = match priority.trim().to_lowercase().as_str() {
+        "below" | "below_normal" | "below-normal" => BELOW_NORMAL_PRIORITY_CLASS,
+        "low" | "idle" => IDLE_PRIORITY_CLASS,
+        _ => 0,
+    };
+    CREATE_NO_WINDOW | extra
+}
 
 const POLL_INTERVAL_MS: u64 = 50;
 
@@ -183,16 +194,20 @@ impl Drop for PipeRead {
 
 
 pub fn run_engine(cmd: &[String]) -> (i32, String) {
+    run_engine_with_priority(cmd, "normal")
+}
+
+pub fn run_engine_with_priority(cmd: &[String], priority: &str) -> (i32, String) {
     let (cmd, cwd, subs) = match enginepath::rewrite_cmd(cmd) {
         Ok(v) => v,
         Err(EnginePathError(msg)) => return (1, format!("ERROR: {}\n", msg)),
     };
-    let result = run_prepared(&cmd, cwd.as_deref());
+    let result = run_prepared(&cmd, cwd.as_deref(), priority);
     enginepath::drop_substitutes(&subs);
     result
 }
 
-fn run_prepared(cmd: &[String], cwd: Option<&str>) -> (i32, String) {
+fn run_prepared(cmd: &[String], cwd: Option<&str>, priority: &str) -> (i32, String) {
     let (reader, out_stdio, err_stdio) = match EnginePipe::create() {
         Ok(p) => p.split(),
         Err(msg) => return (1, format!("ERROR: {}\n", msg)),
@@ -203,7 +218,7 @@ fn run_prepared(cmd: &[String], cwd: Option<&str>) -> (i32, String) {
         .args(&cmd[1..])
         .stdout(out_stdio)
         .stderr(err_stdio)
-        .creation_flags(CREATE_NO_WINDOW);
+        .creation_flags(priority_flags(priority));
     if let Some(dir) = cwd {
         command.current_dir(dir);
     }

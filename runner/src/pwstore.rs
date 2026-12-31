@@ -1,22 +1,25 @@
+// Старое хранилище паролей archive_passwords.json.
+//
+// Раньше Rizpaq держал пароли архивов здесь (base64 по нормализованному пути).
+// Сейчас пароли живут в secrets.dat (DPAPI, см. crate::secrets), но файл
+// до сих пор читается: Python-часть смотрит сюда вторым шагом
+// (core/password_store.py::get_password), и собранный EXE должен вести себя
+// так же, иначе задание, сохранённое до перехода, останется без ключа.
+//
+// Запись сюда больше не ведётся: и GUI, и раннер пишут в secrets.dat.
 
 use base64::Engine as _;
-use serde_json::{json, Map, Value};
+use serde_json::Value;
 use std::path::{Path, PathBuf};
 
 pub const STORE_NAME: &str = "archive_passwords.json";
-const CORRUPT_SUFFIX: &str = ".corrupt";
-const TMP_PREFIX: &str = ".rizpaq_pw_";
-const TMP_SUFFIX: &str = ".tmp";
 
 fn store_dir() -> Option<PathBuf> {
     crate::cfg::config_path()?.parent().map(|d| d.to_path_buf())
 }
 
-fn store_path() -> Option<PathBuf> {
-    store_dir().map(|d| d.join(STORE_NAME))
-}
-
-fn norm_key(archive_path: &str) -> String {
+// Аналог core/archive_id.py::legacy_key: normcase + abspath.
+pub(crate) fn norm_key(archive_path: &str) -> String {
     let s = archive_path.replace('/', "\\").to_lowercase();
     let is_abs = s.starts_with('\\')
         || (s.len() >= 2 && s.as_bytes()[1] == b':');
@@ -99,222 +102,41 @@ fn report(message: &str) {
     crate::cfg::write_error_log_named(message, "password_store.log");
 }
 
-fn migrate_legacy(target: &Path) -> Option<String> {
-    if target.is_file() {
-        return None;
-    }
-    let home = std::env::var("USERPROFILE").ok()?;
-    let legacy = PathBuf::from(home)
-        .join(".rizpaq")
-        .join(STORE_NAME);
-    if !legacy.is_file() {
-        return None;
-    }
-    match std::fs::copy(&legacy, target) {
-        Ok(_) => Some(format!(
-            "перенесено: {} -> {}",
-            legacy.display(),
-            target.display()
-        )),
-        Err(e) => Some(format!(
-            "не удалось перенести хранилище паролей из {} в {}: OSError: {}",
-            legacy.display(),
-            target.display(),
-            e
-        )),
-    }
+pub fn legacy_password(archive_path: &str) -> Option<String> {
+    let dir = store_dir()?;
+    legacy_password_at(&dir, archive_path)
 }
 
-fn load(path: &Path) -> (Value, Option<String>) {
-    if let Some(note) = migrate_legacy(path) {
-        if let Some(rest) = note.strip_prefix("перенесено") {
-            let _ = rest;
-            report(&note);
-        } else {
-            return (json!({}), Some(note));
-        }
-    }
-
-    if !path.is_file() {
-        return (json!({}), None);
-    }
-    let text = match std::fs::read_to_string(path) {
-        Ok(t) => t,
-        Err(e) => {
-            return (
-                json!({}),
-                Some(format!("файл паролей не читается: {} ({})", path.display(), e)),
-            )
-        }
-    };
+// Тот же поиск, но в заданном каталоге настроек — для тестов и проверок,
+// чтобы не зависеть от ZPAQ_GUI_CONFIG (глобальная переменная процесса).
+pub fn legacy_password_at(store_dir: &Path, archive_path: &str) -> Option<String> {
+    let path = store_dir.join(STORE_NAME);
+    let text = std::fs::read_to_string(&path).ok()?;
     if text.trim().is_empty() {
-        return (json!({}), None);
+        return None;
     }
     let data: Value = match serde_json::from_str(&text) {
-        Ok(v) => v,
+        Ok(value) => value,
         Err(e) => {
-            let name = path
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            return (
-                json!({}),
-                Some(format!(
-                    "файл паролей повреждён и не будет прочитан: {} ({}). \
-При следующем сохранении он будет отодвинут в {}{}.",
-                    path.display(),
-                    e,
-                    name,
-                    CORRUPT_SUFFIX
-                )),
-            );
-        }
-    };
-    if !data.is_object() {
-        let name = path
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        return (
-            json!({}),
-            Some(format!(
-                "файл паролей имеет неожиданный вид и не будет прочитан: {}. \
-При следующем сохранении он будет отодвинут в {}{}.",
-                path.display(),
-                name,
-                CORRUPT_SUFFIX
-            )),
-        );
-    }
-    (data, None)
-}
-
-fn quarantine(path: &Path) {
-    let corrupt = PathBuf::from(format!("{}{}", path.display(), CORRUPT_SUFFIX));
-    if std::fs::rename(path, &corrupt).is_ok() {
-        return;
-    }
-    let copied = std::fs::copy(path, &corrupt).is_ok();
-    report(&format!(
-        "не удалось отодвинуть испорченный файл паролей; \
-предыдущее содержимое сохранено в {} только если копирование прошло успешно{}",
-        corrupt.display(),
-        if copied { "" } else { " (копирование не удалось)" }
-    ));
-}
-
-fn atomic_write(path: &Path, data: &Value) -> Option<String> {
-    let parent = path.parent().unwrap_or(Path::new("."));
-    if let Err(e) = std::fs::create_dir_all(parent) {
-        return Some(format!(
-            "не удалось сохранить пароль в {}: OSError: {}",
-            path.display(),
-            e
-        ));
-    }
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let mut tmp: Option<PathBuf> = None;
-    for attempt in 0..100u32 {
-        let candidate = parent.join(format!(
-            "{}{}_{:x}{}",
-            TMP_PREFIX,
-            std::process::id(),
-            nanos + attempt as u128,
-            TMP_SUFFIX
-        ));
-        match std::fs::OpenOptions::new()
-            .create_new(true)
-            .write(true)
-            .open(&candidate)
-        {
-            Ok(_) => {
-                tmp = Some(candidate);
-                break;
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(e) => {
-                return Some(format!(
-                    "не удалось сохранить пароль в {}: OSError: {}",
-                    path.display(),
-                    e
-                ))
-            }
-        }
-    }
-    let tmp = match tmp {
-        Some(t) => t,
-        None => {
-            return Some(format!(
-                "не удалось сохранить пароль в {}: OSError: no temp name",
-                path.display()
-            ))
-        }
-    };
-
-    let body = match serde_json::to_string_pretty(data) {
-        Ok(s) => format!("{}\n", s),
-        Err(e) => {
-            let _ = std::fs::remove_file(&tmp);
-            return Some(format!(
-                "не удалось сохранить пароль в {}: ValueError: {}",
+            report(&format!(
+                "файл паролей повреждён и не будет прочитан: {} ({})",
                 path.display(),
                 e
             ));
+            return None;
         }
     };
-    let failed = (|| -> std::io::Result<()> {
-        let mut f = std::fs::OpenOptions::new().write(true).open(&tmp)?;
-        use std::io::Write;
-        f.write_all(body.as_bytes())?;
-        f.sync_all().ok();
-        drop(f);
-        std::fs::rename(&tmp, path)
-    })();
-    match failed {
-        Ok(()) => None,
-        Err(e) => {
-            let _ = std::fs::remove_file(&tmp);
-            Some(format!(
-                "не удалось сохранить пароль в {}: OSError: {}",
-                path.display(),
-                e
-            ))
-        }
+    let encoded = data.get(norm_key(archive_path).as_str())?.as_str()?;
+    if encoded.is_empty() {
+        return None;
     }
-}
-
-pub fn set_password(archive_path: &str, password: Option<&str>) {
-    let Some(path) = store_path() else {
-        report("не удалось определить путь хранилища");
-        return;
-    };
-
-    let (mut data, problem) = load(&path);
-    if let Some(p) = problem {
-        report(&p);
-        if path.is_file() {
-            quarantine(&path);
-        }
-        data = json!({});
-    }
-
-    let key = norm_key(archive_path);
-    let mut fallback = Map::new();
-    let obj = data.as_object_mut().unwrap_or(&mut fallback);
-    match password {
-        Some(p) if !p.is_empty() => {
-            let encoded = base64::engine::general_purpose::STANDARD.encode(p.as_bytes());
-            obj.insert(key, json!(encoded));
-        }
-        _ => {
-            obj.remove(&key);
-        }
-    }
-
-    if let Some(err) = atomic_write(&path, &data) {
-        report(&err);
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(encoded)
+        .ok()?;
+    let password = String::from_utf8(bytes).ok()?;
+    if password.is_empty() {
+        None
+    } else {
+        Some(password)
     }
 }

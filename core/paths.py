@@ -150,6 +150,14 @@ def backup_parts(path) -> list:
         return []
 
 
+def backup_pid_path(path) -> str:
+    base = Path(backup_base(path))
+    suffix = base.suffix or ".zpaq"
+    return str(base.with_name(
+        base.stem + "_" + "0" * BACKUP_PART_DIGITS + ".pid"
+    ))
+
+
 def _is_backup_index_file(index_path: str) -> bool:
     pass
     try:

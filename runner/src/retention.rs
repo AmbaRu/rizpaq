@@ -1,5 +1,6 @@
 
 use crate::engine;
+use serde_json::Value;
 use std::path::{Path, PathBuf};
 
 pub const DEFAULT_POLICY: &str = "7d4w12my";
@@ -86,7 +87,8 @@ fn reserve_temp(arc: &str) -> Option<PathBuf> {
 }
 
 pub fn run_apply(zpaq: &str, arc: &str, policy: &str,
-                 password: Option<&str>) -> (bool, String) {
+                 password: Option<&str>, settings: &Value,
+                 priority: &str) -> (bool, String) {
     if !valid_policy(policy) {
         return (false, format!("[retention] invalid policy: {}", policy));
     }
@@ -105,17 +107,24 @@ pub fn run_apply(zpaq: &str, arc: &str, policy: &str,
     };
     let temp_s = temp.to_string_lossy().into_owned();
     let mut notes = Vec::new();
+    let flags = crate::cmdline::job_extra_flags(settings);
 
-    let (rc, out) = engine::run_engine(&apply_cmd(
-        zpaq, arc, policy, &temp_s, password,
-    ));
+    let apply = crate::cmdline::insert_before_key(
+        apply_cmd(zpaq, arc, policy, &temp_s, password),
+        flags.clone(),
+    );
+    let (rc, out) = engine::run_engine_with_priority(&apply, priority);
     notes.push(format!("[retention] repack rc={}\n{}", rc, out.trim()));
     if rc != 0 || !temp.is_file() {
         let _ = std::fs::remove_file(&temp);
         return (false, notes.join("\n"));
     }
 
-    let (rc, out) = engine::run_engine(&verify_cmd(zpaq, &temp_s, password));
+    let verify = crate::cmdline::insert_before_key(
+        verify_cmd(zpaq, &temp_s, password),
+        flags,
+    );
+    let (rc, out) = engine::run_engine_with_priority(&verify, priority);
     notes.push(format!("[retention] verify rc={}\n{}", rc, out.trim()));
     if rc != 0 {
         let _ = std::fs::remove_file(&temp);

@@ -63,7 +63,7 @@ sys.path.insert(0, str(ROOT))
                            
                                                                              
 
-from core.zpaq_cli import looks_like_busy_error              
+from core.zpaq_cli import looks_like_busy_error, backup_seems_running  
 from core.tasks import (              
     JOB_STATUS_BUSY,
     JOB_STATUS_ERROR,
@@ -155,6 +155,21 @@ class TestLooksLikeBusyError(unittest.TestCase):
     def test_empty_and_none_tolerated(self):
         self.assertFalse(looks_like_busy_error(""))
         self.assertFalse(looks_like_busy_error(None))
+
+    PID_LOCK = (
+        "26253$ Starting backup @ 2026-12-16 07:37:09\n"
+        "26253! Quit because backup seems running. -space to bypass\n"
+        "0.000s (00:00:00,728,OS REPORT 10.70MB) (with warnings)\n"
+    )
+
+    def test_recognizes_backup_pid_lock_as_busy(self):
+        self.assertTrue(looks_like_busy_error(self.PID_LOCK))
+
+    def test_pid_lock_is_distinguished_from_open_lock(self):
+        self.assertTrue(backup_seems_running(self.PID_LOCK))
+        self.assertFalse(backup_seems_running(self.REAL))
+        self.assertFalse(backup_seems_running(""))
+        self.assertFalse(backup_seems_running(None))
 
 
                                                                              
@@ -673,6 +688,8 @@ class TestBusyLocaleKeys(unittest.TestCase):
         "create.busy_title",
         "create.busy_text",
         "create.busy_status",
+        "create.locked_title",
+        "create.locked_text",
         "backup.status.busy",
     )
 
@@ -713,7 +730,8 @@ class TestBusyLocaleKeys(unittest.TestCase):
         )["strings"]
 
         ph_re = re.compile(r"\{([A-Za-z0-9_]+)\}")
-        for key in ("create.busy_text", "create.busy_status"):
+        for key in ("create.busy_text", "create.busy_status",
+                    "create.locked_text"):
             with self.subTest(key=key):
                 self.assertEqual(
                     set(ph_re.findall(en[key])),

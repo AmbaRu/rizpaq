@@ -17,6 +17,7 @@ pub mod proc;
 pub mod pwstore;
 pub mod restore;
 pub mod retention;
+pub mod secrets;
 pub mod tasks;
 pub mod util;
 pub mod vss;

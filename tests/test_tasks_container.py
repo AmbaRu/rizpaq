@@ -408,6 +408,30 @@ class TestJobs(_TmpDir):
         j = T.add_job(c, w["id"], {"title": "j", "task_log_mode": "weird"})
         self.assertEqual(j["task_log_mode"], T.LOG_MODE_SHORT)
 
+    def test_retention_fields_round_trip(self):
+        c, w = self._container_with_work()
+        j = T.add_job(c, w["id"], {
+            "title": "j",
+            "retention_policy": "10last",
+            "retention_every_days": 14,
+        })
+        j["last_retention"] = "27.12.2026 22:22:39"
+        T.save_container(self.path, c)
+        loaded = T.load_container(self.path)
+        _w, lj = T.find_job(loaded, j["id"])
+        self.assertEqual(lj["retention_policy"], "10last")
+        self.assertEqual(lj["retention_every_days"], 14)
+        self.assertEqual(lj["last_retention"], "27.12.2026 22:22:39")
+
+    def test_last_retention_accepts_iso_date(self):
+        c, w = self._container_with_work()
+        j = T.add_job(c, w["id"], {"title": "j"})
+        j["last_retention"] = "2026-12-27 22:22:39"
+        T.save_container(self.path, c)
+        loaded = T.load_container(self.path)
+        _w, lj = T.find_job(loaded, j["id"])
+        self.assertEqual(lj["last_retention"], "27.12.2026 22:22:39")
+
     def test_update_job(self):
         c, w = self._container_with_work()
         j = T.add_job(c, w["id"], {"title": "j", "level_key": "m2"})

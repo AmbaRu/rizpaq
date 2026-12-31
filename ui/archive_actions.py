@@ -166,7 +166,7 @@ from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
 
 from core.parser import parse_create_stats, parse_info_stat
 from core.copy_ops import copy_archive
-from core.password_store import set_password
+from core.password_store import get_password, set_password
 from core.incomplete_archive import (
     incomplete_archive_action,
     incomplete_repair_check_command,
@@ -175,6 +175,7 @@ from core.incomplete_archive import (
     incomplete_repair_space,
     incomplete_repair_stdin,
     incomplete_repair_verified,
+    source_changed_during_run,
 )
 from core.tasks import (
     ACTION_TEST,
@@ -220,17 +221,25 @@ from core import index_refresh
                                                                  
                                       
 from core.headless import _build_log_header, _write_task_log, sync_log_is_fatal
+from core.job_options import append_before_key, job_extra_flags
+from core.proc_priority import normalize_priority
+from core.verbose_log import write_archive_log
 
                                                                    
                                                                
                                            
-from core.zpaq_cli import looks_like_busy_error, resolve_checksize
+from core.zpaq_cli import (
+    backup_seems_running,
+    looks_like_busy_error,
+    resolve_checksize,
+)
 
                                                                     
                                                      
 from core.paths import (
     archive_alias,
     backup_base,
+    backup_pid_path,
     backup_set_exists,
     is_backup_set,
 )
@@ -712,6 +721,7 @@ class ArchiveActionsMixin:
         job_context=None,
         password=None,
         sources=None,
+        settings=None,
     ):
         pass
 
@@ -835,6 +845,7 @@ class ArchiveActionsMixin:
             cmd += ["-verify", "-paranoid"]
             if tmp:
                 cmd += ["-to", tmp]
+        cmd = append_before_key(cmd, job_extra_flags(settings or {}))
         if pw:
             cmd += ["-key", pw]
 
@@ -865,16 +876,17 @@ class ArchiveActionsMixin:
                 "path": arc,
                 "tmp": tmp,
                 "from_create": from_create,
-                                                                    
+                                                                   
                                                                 
                 "job_context": dict(job_context) if job_context else None,
                                                                     
-                                                                 
+                                                                  
                 "mode": mode,
                                                                      
                                                                     
                 "mail": bool(mail_args),
             },
+            priority=normalize_priority((settings or {}).get("priority")),
         )
         worker.result.connect(self._on_test_result)
         try:
@@ -1028,17 +1040,11 @@ class ArchiveActionsMixin:
             self.statusBar().showMessage(tr("status.test_only_archive"))
             return
         arc = str(arc)
-        if "?" in arc:
+        if is_backup_set(arc):
+            arc = str(backup_base(arc))
+        elif "?" in arc:
             QMessageBox.warning(
                 self, tr("retention.title"), tr("retention.multipart")
-            )
-            return
-                                                                        
-                                                                    
-                                                                      
-        if is_backup_set(arc) or backup_set_exists(arc):
-            QMessageBox.warning(
-                self, tr("retention.title"), tr("retention.backup")
             )
             return
         if not self.zpaq_available:
@@ -1124,6 +1130,7 @@ class ArchiveActionsMixin:
             self._update_job_meta_after_run(
                 job_context, "ok" if ok else "error",
                 rc=0 if ok else 1, output=text,
+                extra={"last_retention": retention.stamp()} if ok else None,
             )
         self._retention_context = None
 
@@ -2076,6 +2083,7 @@ class ArchiveActionsMixin:
                 from_create=False,
                 job_context=job_context,
                 password=settings.get("password"),
+                settings=settings,
             )
             return
 
@@ -3522,6 +3530,7 @@ class ArchiveActionsMixin:
             cmd += ["-sfx", settings["sfx"]]
         if settings.get("chunk"):
             cmd += ["-chunk", settings["chunk"]]
+        cmd = append_before_key(cmd, job_extra_flags(settings))
         if password:
             cmd += ["-key", password]
 
@@ -3576,6 +3585,7 @@ class ArchiveActionsMixin:
                 },
             },
             cwd=cwd,
+            priority=normalize_priority(settings.get("priority")),
         )
         self._archive_create_worker = worker
         worker.result.connect(self._on_create_result)
@@ -3765,19 +3775,27 @@ class ArchiveActionsMixin:
                                                                      
                                                                        
                                                               
-        ok_create = rc in (0, 1)
+        busy_error = looks_like_busy_error(output)
+        ok_create = rc in (0, 1) and not busy_error
         if cancelled:
             job_status = ""
         elif ok_create:
             job_status = "ok"
-        elif looks_like_busy_error(output):
+        elif busy_error:
             job_status = "busy"
         else:
             job_status = "error"
 
-                                                                     
-                                                                  
-                                                     
+        if output and not job_context:
+            write_archive_log(
+                dest, output, ctx.get("create_settings") or {}, password)
+
+        if dest and "?" not in dest and job_status != "busy":
+            self._invalidate_archive_info(dest)
+
+                                                                      
+                                                                   
+                                                      
         wait_par2 = bool(
             job_context and ctx.get("par2_job") and ok_create
             and not cancelled
@@ -3832,6 +3850,7 @@ class ArchiveActionsMixin:
             self.statusBar().showMessage(tr("status.cancel_requested"))
             self._handle_incomplete_archive(
                 dest, bool(ctx.get("is_update")), output, password)
+            self._refresh_archive_info_if_exists(dest)
             self._cleanup_transcode_temp_dir()
             return
 
@@ -3979,7 +3998,9 @@ class ArchiveActionsMixin:
                                                             
                 self._cleanup_transcode_temp_dir()
                 self._on_test_archive(
-                    dest, ctx.get("test_mode") or "full", from_create=True
+                    dest, ctx.get("test_mode") or "full", from_create=True,
+                    password=password,
+                    settings=ctx.get("create_settings") or {},
                 )
                 return
 
@@ -3996,11 +4017,24 @@ class ArchiveActionsMixin:
                                                         
             self._create_report = None
             self.statusBar().showMessage(tr("create.busy_status", name=name))
-            QMessageBox.information(
-                self,
-                tr("create.busy_title"),
-                tr("create.busy_text", name=name),
-            )
+            if backup_seems_running(output):
+                pid = ""
+                if dest:
+                    try:
+                        pid = Path(backup_pid_path(dest)).name
+                    except Exception:
+                        pid = ""
+                QMessageBox.warning(
+                    self,
+                    tr("create.locked_title"),
+                    tr("create.locked_text", name=name, pid=pid),
+                )
+            else:
+                QMessageBox.information(
+                    self,
+                    tr("create.busy_title"),
+                    tr("create.busy_text", name=name),
+                )
             self._cleanup_transcode_temp_dir()
             self._flush_deferred_mail()
             return
@@ -4012,17 +4046,24 @@ class ArchiveActionsMixin:
         text = tail or tr("create.error_title")
         if hint:
             text = tr(hint) + "\n\n" + text
+        source_changed = source_changed_during_run(output)
+        if source_changed:
+            text = (tr("create.source_changed_text", name=name)
+                    + "\n\n" + text)
         self.statusBar().showMessage(tr("create.error_title"))
         QMessageBox.warning(
             self, tr("create.error_title"), text
         )
-        self._handle_incomplete_archive(
-            dest, bool(ctx.get("is_update")), output, password)
+        if not source_changed:
+            self._handle_incomplete_archive(
+                dest, bool(ctx.get("is_update")), output, password)
+        self._refresh_archive_info_if_exists(dest)
         self._cleanup_transcode_temp_dir()
         self._flush_deferred_mail()
 
     def _update_job_meta_after_run(self, job_context: dict, status: str,
-                                   reason: str = None, rc=None, output=None):
+                                   reason: str = None, rc=None, output=None,
+                                   extra: dict = None):
         pass
 
 
@@ -4071,6 +4112,10 @@ class ArchiveActionsMixin:
 
             def mutate(c):
                 update_job_meta(c, job_id, status, reason=reason)
+                if extra:
+                    found = find_job(c, job_id)
+                    if found is not None:
+                        found[1].update(extra)
 
             try:
                 update_container(path, mutate)
@@ -4157,6 +4202,14 @@ class ArchiveActionsMixin:
                 rzp_path, header, output or "",
                 mode=mode, rc=rc_out, busy=(status == "busy"),
             )
+            if mode == "full" and output:
+                pw = ""
+                try:
+                    pw = get_password(str(work.get("dest") or "")) or ""
+                except Exception:
+                    pw = ""
+                write_archive_log(
+                    work.get("dest"), output, job, password=pw or None)
         except Exception:
             pass
 

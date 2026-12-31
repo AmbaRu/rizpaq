@@ -214,7 +214,7 @@ class TestHeadlessRefusesBeforeEngine(unittest.TestCase):
         T.save_container(self.rzp, container)
         calls = []
 
-        def fake_run(cmd, is_cancelled=None, set_proc=None):
+        def fake_run(cmd, is_cancelled=None, set_proc=None, priority=None):
             calls.append(list(cmd))
             return 0, "engine output\n"
 

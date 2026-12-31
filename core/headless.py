@@ -95,6 +95,7 @@ from pathlib import Path
               
 from core.password_store import get_password, set_password
 from core.copy_ops import copy_archive
+from core import retention
 from core import vss as vss_ops
 from core.incomplete_archive import (
     incomplete_archive_action,
@@ -137,6 +138,7 @@ from core.zpaq_cli import (
     looks_like_busy_error,
     resolve_checksize,
 )
+from core.verbose_log import write_archive_log
 
 _HEADLESS_OPS = ("--test", "--extract-here", "--create", "--task")
 
@@ -481,12 +483,15 @@ def _build_create_cmd(zpaq_bin, settings, srcs, dest, password):
         cmd += ["-sfx", settings["sfx"]]
     if settings.get("chunk"):
         cmd += ["-chunk", settings["chunk"]]
+    from core.job_options import append_before_key, job_extra_flags
+    cmd = append_before_key(cmd, job_extra_flags(settings))
     if password:
         cmd += ["-key", password]
     return cmd
 
 
-def _build_test_cmd(zpaq_bin, dest, password, test_mode, tmp_dir=None, sources=None):
+def _build_test_cmd(zpaq_bin, dest, password, test_mode, tmp_dir=None,
+                    sources=None, settings=None):
     pass
 
 
@@ -540,6 +545,8 @@ def _build_test_cmd(zpaq_bin, dest, password, test_mode, tmp_dir=None, sources=N
                                              
         if mode in ("checksum", "verify", "paranoid"):
             cmd.append("-verify")
+        from core.job_options import append_before_key, job_extra_flags
+        cmd = append_before_key(cmd, job_extra_flags(settings or {}))
         if password:
             cmd += ["-key", password]
         return cmd
@@ -570,6 +577,8 @@ def _build_test_cmd(zpaq_bin, dest, password, test_mode, tmp_dir=None, sources=N
                 cmd += ["-to", str(tmp_dir)]
                                                                   
                                                    
+    from core.job_options import append_before_key, job_extra_flags
+    cmd = append_before_key(cmd, job_extra_flags(settings or {}))
     if password:
         cmd += ["-key", password]
     return cmd
@@ -792,8 +801,8 @@ def _headless_create(sources: list) -> int:
                                                                      
                                                                         
                                                           
-        ok = rc in (0, 1)
-        busy = (not ok) and looks_like_busy_error(output)
+        busy = looks_like_busy_error(output)
+        ok = rc in (0, 1) and not busy
         try:
             win.bar.finish(ok, 0, Path(dest).name)
         except Exception:
@@ -1268,6 +1277,7 @@ def _headless_task(rest: list) -> int:
     settings = job_to_runnable_settings(work, job)
 
     action = str(settings.get("action") or "backup").strip().lower()
+    retention_stamp = None
 
     srcs = settings.get("sources") or []
     if action != ACTION_TEST and not srcs:
@@ -1452,7 +1462,8 @@ def _headless_task(rest: list) -> int:
                     tmp_dir = tempfile.mkdtemp(prefix="rizpaq_task_test_")
                 except OSError:
                     tmp_dir = None
-            cmd = _build_test_cmd(zpaq, dest, password, test_mode, tmp_dir, srcs)
+            cmd = _build_test_cmd(zpaq, dest, password, test_mode, tmp_dir, srcs,
+                                  settings=settings)
         elif action == ACTION_CROP:
                                                                              
                                                                              
@@ -1461,8 +1472,13 @@ def _headless_task(rest: list) -> int:
             policy = str(
                 settings.get("retention_policy") or _retention.DEFAULT_POLICY
             )
+            from core.zpaq_cli import run_zpaq as _run_zpaq
+
+            prio = settings.get("priority")
             crop_ok, crop_text = _retention.run_apply(
-                zpaq, dest, policy, password
+                zpaq, dest, policy, password,
+                runner=lambda c, p=prio: _run_zpaq(c, priority=p),
+                settings=settings,
             )
             rc = 0 if crop_ok else 1
             log = crop_text
@@ -1607,7 +1623,9 @@ def _headless_task(rest: list) -> int:
                     mail_on = True
                 try:
                     with write_lock:
-                        rc, log = run_zpaq(cmd)
+                        rc, log = run_zpaq(
+                            cmd, priority=settings.get("priority")
+                        )
                 except ContainerLockBusy:
                     rc, log = 2, "[rizpaq] archive is busy, another job is writing it\n"
                     ok = False
@@ -1628,9 +1646,9 @@ def _headless_task(rest: list) -> int:
                 from core import mail_report as _mail_mod
 
                 rc_eff = _mail_mod.effective_rc(rc, log, mail_on)
-                ok = rc_eff == 0 or (
+                ok = (rc_eff == 0 or (
                     rc_eff == 1 and action == ACTION_BACKUP
-                )
+                )) and not looks_like_busy_error(log or "")
                                                                               
     finally:
         if tmp_dir:
@@ -1640,6 +1658,34 @@ def _headless_task(rest: list) -> int:
                                                                        
                                                                       
                                                    
+    retention_note = ""
+    retention_policy = str(settings.get("retention_policy") or "").strip()
+    if (
+        action == ACTION_BACKUP
+        and ok
+        and not skip_run
+        and retention_policy
+        and retention.valid_policy(retention_policy)
+        and retention.should_apply(
+            job.get("last_retention"), settings.get("retention_every_days")
+        )
+    ):
+        from core.zpaq_cli import run_zpaq as _run_zpaq_ret
+
+        prio_ret = settings.get("priority")
+        ret_ok, ret_text = retention.run_apply(
+            zpaq, dest, retention_policy, password,
+            runner=lambda c, p=prio_ret: _run_zpaq_ret(c, priority=p),
+            settings=settings,
+        )
+        retention_note = "\n[retention]\n" + (ret_text or "") + "\n"
+        log = (log or "") + retention_note
+        if ret_ok:
+            retention_stamp = retention.stamp()
+        else:
+            ok = False
+            rc = 1
+
     if action == ACTION_PASSWORD and password_target:
         if ok:
             try:
@@ -1730,9 +1776,12 @@ def _headless_task(rest: list) -> int:
                     verify_tmp = None
             try:
                 verify_cmd = _build_test_cmd(
-                    zpaq, dest, password, verify_mode, verify_tmp, srcs
+                    zpaq, dest, password, verify_mode, verify_tmp, srcs,
+                    settings=settings,
                 )
-                verify_rc, verify_out = run_zpaq(verify_cmd)
+                verify_rc, verify_out = run_zpaq(
+                    verify_cmd, priority=settings.get("priority")
+                )
                 verify_note = (
                     f"\n[verify after create] mode={verify_mode} "
                     f"rc={verify_rc}\n{(verify_out or '').strip()[-4000:]}\n"
@@ -1873,6 +1922,10 @@ def _headless_task(rest: list) -> int:
                 c, job_id, status,
                 reason=(notify_reason or par2_reason or copy_reason),
             )
+            if retention_stamp:
+                found_job = find_job(c, job_id)
+                if found_job is not None:
+                    found_job[1]["last_retention"] = retention_stamp
 
         try:
             update_container(rzp_path, _mutate)
@@ -1885,9 +1938,12 @@ def _headless_task(rest: list) -> int:
     log_header = _build_log_header(rzp_path, work, job, rc,
                                    password, cmd=cmd)
     task_note = (skip_note + (copy_note or "") + verify_note
-                 + (par2_note or "") + extra_note + mail_note)
+                 + (par2_note or "") + extra_note + mail_note
+                 + retention_note)
     _write_task_log(rzp_path, log_header, log, log_mode, rc, busy=busy,
                     note=task_note)
+    if log:
+        write_archive_log(dest, log, settings, password)
 
                                                                 
                                                              

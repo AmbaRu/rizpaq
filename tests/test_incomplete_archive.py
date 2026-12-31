@@ -626,7 +626,6 @@ class TestIncompleteArchiveRepair(unittest.TestCase):
             "incomplete transaction",
             "incomplete trans",
             "detected a 'gap'",
-            "almost certainly incomplete",
             "skipping block",
             "missing end of segment",
         ):
@@ -778,7 +777,7 @@ class TestIncompleteArchiveRepairUi(unittest.TestCase):
         aa.ArchiveActionsMixin._on_incomplete_repair_verified(
             self.stub,
             self._result(dest, plan, rc=0,
-                         output="almost certainly incomplete"),
+                         output="incomplete transaction"),
         )
         self.assertFalse(temp.exists())
         self.assertEqual(dest.read_bytes(), b"7kSt" + b"x" * 10)
@@ -917,7 +916,7 @@ class TestIncompleteArchiveRepairUi(unittest.TestCase):
             self.stub,
             self._result(
                 dest, plan, rc=0,
-                output="almost certainly incomplete"),
+                output="incomplete transaction"),
         )
         self.assertEqual(dest.read_bytes(), data)
         self.assertEqual(self.stub.refreshed, [])
@@ -925,7 +924,7 @@ class TestIncompleteArchiveRepairUi(unittest.TestCase):
         kind, title, text = self.box.calls[0]
         self.assertEqual(kind, "warning")
         self.assertIn("create.incomplete_repair_inplace_unverified", text)
-        self.assertIn("almost certainly incomplete", text)
+        self.assertIn("incomplete transaction", text)
 
 
 class TestStreamingStdin(unittest.TestCase):

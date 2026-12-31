@@ -2,7 +2,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use rizpaq_task::{
-    cfg, cmdline, copy, engine, errlog, index, log, mail, naming, notify, par2, pwstore, restore, retention, tasks, util, vss,
+    cfg, cmdline, copy, engine, errlog, index, log, mail, naming, notify, par2, restore, retention,
+    secrets, tasks, util, vss,
 };
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -153,6 +154,7 @@ fn continuous_precheck(
         Some("sync"),
         None,
         sources,
+        None,
     );
     let (rc, log) = engine::run_engine(&cmd);
     (precheck_decision(rc), rc, log, cmd)
@@ -191,8 +193,20 @@ fn run(rest: &[String]) -> i32 {
         return 1;
     }
 
-    let container = tasks::load_container(Path::new(&rzp_path));
+    // Контейнеры, сохранённые до перехода на secrets.dat, держат пароль
+    // в password_b64; переносим его в хранилище, иначе задание уйдёт без ключа.
+    let migrated = tasks::migrate_work_passwords(Path::new(&rzp_path));
+    if migrated > 0 {
+        cfg::write_error_log_named(
+            &format!(
+                "перенесено паролей архивов из контейнера {} в secrets.dat: {}",
+                rzp_path, migrated
+            ),
+            "password_store.log",
+        );
+    }
 
+    let container = tasks::load_container(Path::new(&rzp_path));
     let Some((work, job)) = tasks::find_job(&container, &job_id) else {
         errlog::write_temp_error(&format!(
             "Rizpaq: в контейнере {} нет задания с id={}. Возможно, контейнер отредактировали после регистрации задачи в Планировщике, и запись указывает на устаревший id.\n",
@@ -232,6 +246,8 @@ fn run(rest: &[String]) -> i32 {
         .and_then(Value::as_str)
         .unwrap_or("short")
         .to_string();
+
+    let priority = tasks::normalize_priority(settings.get("priority"));
 
     if unsupported_action(&action) {
         let text = format!(
@@ -388,6 +404,7 @@ fn run(rest: &[String]) -> i32 {
                 Some(&test_mode),
                 tmp_arg.as_deref(),
                 &srcs,
+                Some(&settings),
             ));
         } else if action == ACTION_CONSOLIDATE {
             if cmdline::is_backup_set(&dest) {
@@ -470,7 +487,7 @@ fn run(rest: &[String]) -> i32 {
                 policy
             };
             let (crop_ok, crop_text) = retention::run_apply(
-                &zpaq, &dest, &policy, password,
+                &zpaq, &dest, &policy, password, &settings, &priority,
             );
             rc = if crop_ok { 0 } else { 1 };
             log_out = crop_text;
@@ -537,7 +554,8 @@ fn run(rest: &[String]) -> i32 {
             if archive_busy {
                 ok = false;
             } else {
-                let (r, l) = engine::run_engine(c);
+                let (r, l) =
+                    engine::run_engine_with_priority(c, &priority);
                 rc = r;
                 log_out = format!("{}{}", vss_longpath_note, l);
                 ok = engine_success(rc, &action);
@@ -575,7 +593,7 @@ fn run(rest: &[String]) -> i32 {
 
     if ok && !skip_run {
         if let Some(p) = password {
-            pwstore::set_password(&dest, Some(p));
+            secrets::set_archive_password(&dest, Some(p));
         }
     }
 
@@ -591,8 +609,10 @@ fn run(rest: &[String]) -> i32 {
             let tmp_arg = vtmp.as_ref().map(|p| p.to_string_lossy().into_owned());
             let vcmd = cmdline::build_test_cmd(
                 &zpaq, &dest, password, Some(&vm), tmp_arg.as_deref(), &srcs,
+                Some(&settings),
             );
-            let (vrc, vout) = engine::run_engine(&vcmd);
+            let (vrc, vout) =
+                engine::run_engine_with_priority(&vcmd, &priority);
             verify_note = format!(
                 "\n[verify after create] mode={} rc={}\n{}\n",
                 vm, vrc, vout.trim()
@@ -741,6 +761,7 @@ fn run(rest: &[String]) -> i32 {
         busy,
         &task_note,
     );
+    log::write_archive_log(&dest, &log_out, &settings, password);
 
     if !ok && !busy {
         errlog::append_raw(&format!("{}\n{}\n\n", log_header, log_out));

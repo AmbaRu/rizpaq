@@ -780,5 +780,130 @@
       "-key",
       "секрет123"
     ]
+  },
+  {
+    "kind": "create",
+    "name": "threads_and_verbose_before_key",
+    "zpaq": "C:\\bin\\zpaqfranz.exe",
+    "settings": {
+      "sources": [
+        "C:\\data\\docs",
+        "C:\\data\\photos"
+      ],
+      "dest": "D:\\My Backups\\docs backup.zpaq",
+      "extra_dests": [],
+      "password": null,
+      "only_masks": [
+        "*.docx",
+        "*.xlsx"
+      ],
+      "not_masks": [
+        "~$*",
+        "*.tmp"
+      ],
+      "comment": "ежедневный бэкап",
+      "create_mode": "a",
+      "title": "Задание",
+      "work_title": "Работа",
+      "action": "backup",
+      "test_mode": "full",
+      "retention_policy": null,
+      "consolidate_output": null,
+      "level": [
+        "-m256"
+      ],
+      "level_key": null,
+      "hash": null,
+      "hash_key": null,
+      "method_params": null,
+      "verify": null,
+      "longpath": true,
+      "date": true,
+      "norecursion": null,
+      "forcewindows": null,
+      "force_xls": null,
+      "nochecksum": null,
+      "nodedup": null,
+      "vss": true,
+      "checkspace": "1024",
+      "noonedrive": null,
+      "ignore": null,
+      "errorlog": "C:\\logs\\rizpaq_err.txt",
+      "shutdown": null,
+      "sfx": null,
+      "chunk": "100m",
+      "copy": null,
+      "schedule": null,
+      "task_log_mode": "full",
+      "par2_enabled": null,
+      "par2_options": null,
+      "new_password": null,
+      "threads": "2",
+      "priority": "below"
+    },
+    "srcs": [
+      "C:\\data\\docs",
+      "C:\\data\\photos"
+    ],
+    "dest": "D:\\My Backups\\docs backup.zpaq",
+    "password": "секрет",
+    "expected": [
+      "C:\\bin\\zpaqfranz.exe",
+      "a",
+      "D:\\My Backups\\docs backup.zpaq",
+      "C:\\data\\docs",
+      "C:\\data\\photos",
+      "-open",
+      "-nolfast",
+      "-m256",
+      "-comment",
+      "ежедневный бэкап",
+      "-only",
+      "*.docx",
+      "-only",
+      "*.xlsx",
+      "-not",
+      "~$*",
+      "-not",
+      "*.tmp",
+      "-date",
+      "-vss",
+      "-checksize",
+      "1024",
+      "-errorlog",
+      "C:\\logs\\rizpaq_err.txt",
+      "-chunk",
+      "100m",
+      "-t2",
+      "-verbose",
+      "-key",
+      "секрет"
+    ],
+    "expected_cmdline": "C:\\bin\\zpaqfranz.exe a \"D:\\My Backups\\docs backup.zpaq\" C:\\data\\docs C:\\data\\photos -open -nolfast -m256 -comment \"ежедневный бэкап\" -only *.docx -only *.xlsx -not ~$* -not *.tmp -date -vss -checksize 1024 -errorlog C:\\logs\\rizpaq_err.txt -chunk 100m -t2 -verbose -key ***"
+  },
+  {
+    "kind": "test",
+    "name": "threads_and_verbose_before_key",
+    "zpaq": "C:\\bin\\zpaqfranz.exe",
+    "dest": "D:\\b\\a.zpaq",
+    "password": "секрет123",
+    "test_mode": "verify",
+    "tmp_dir": null,
+    "sources": [],
+    "settings": {
+      "task_log_mode": "full",
+      "threads": "4",
+      "priority": "low"
+    },
+    "expected": [
+      "C:\\bin\\zpaqfranz.exe",
+      "t",
+      "D:\\b\\a.zpaq",
+      "-verify",
+      "-t4",
+      "-verbose",
+      "-key",
+      "секрет123"
+    ]
   }
 ]

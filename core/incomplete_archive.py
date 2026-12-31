@@ -13,10 +13,20 @@ _INCOMPLETE_MARKERS = (
     "incomplete transaction",
     "incomplete trans",
     "detected a 'gap'",
-    "almost certainly incomplete",
     "skipping block",
     "missing end of segment",
 )
+
+_SOURCE_CHANGED_MARKERS = (
+    "houston expected",
+    "corrupted source files?",
+    "almost certainly incomplete",
+)
+
+
+def source_changed_during_run(text: str) -> bool:
+    low = (text or "").lower()
+    return any(marker in low for marker in _SOURCE_CHANGED_MARKERS)
 
 
 def incomplete_archive_action(dest: str, existed_before: bool) -> dict:
