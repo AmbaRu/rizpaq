@@ -4,12 +4,12 @@
 
 Rizpaq puts the full power of [zpaqfranz](https://github.com/fcorbelli/zpaqfranz) — file versions, global deduplication, some of the best compression available — behind a familiar Windows interface. It also opens ZIP, 7z and RAR, converts them to ZPAQ, wraps any archive in a PAR2 recovery set, and can **mount a `.zpaq` as a folder or a drive** without extracting a single file.
 
-No console. No scripts. No setup: three engines — zpaqfranz, 7-Zip and PAR2 — are already inside.
+No console. No scripts. No setup: three engines — zpaqfranz 67.1, 7-Zip and PAR2 — are already inside.
 
 
-**Current release: 3.8.0** · Windows 10/11 · 12 languages · runs portable from a USB stick
+**Current release: 3.8.0** · Windows 10/11 · 12 languages · 8 themes · runs portable from a USB stick
 
-**New in 3.8.0:** the built-in engine is **zpaqfranz 67.1** - a backup no longer marks files of an unreadable folder as deleted, retention checks the whole archive before writing, checks and extraction show live progress with a real time left, and `(with warnings)` results are warnings instead of failures. Version 3.7.0 added full job logs, threads and priority; 3.6.0 added **Archive → Check all…**.
+**New in 3.8.0:** the built-in engine is **zpaqfranz 67.1** — a backup no longer marks files of an unreadable folder as deleted, retention checks the whole archive before writing, checks and extraction show live progress with a real time left, and `(with warnings)` results are warnings instead of failures. Version 3.7.0 added full job logs, threads and priority; 3.6.0 added **Archive → Check all…**.
 
 ---
 
@@ -33,7 +33,7 @@ The limits are stated honestly: no SFX or version retention for a set, and a pas
 
 ### Keep the history you need — without gambling with the original
 
-Retention follows a GFS rule such as `7d4w12my` (one version for each of the last 7 days, 4 weeks, 12 months and every year) or simply `10last`. **Archive → Version retention** first runs `repack -test` — a dry run that shows which versions would be kept and writes nothing. Only after you confirm does Rizpaq write a new archive to a temporary file, read it back, verify it and then replace the original. If any step fails, the original stays untouched.
+Retention follows a GFS rule such as `7d4w12my` (one version for each of the last 7 days, 4 weeks, 12 months and every year) or simply `10last`. **Archive → Version retention** first runs `repack -test` — a dry run that shows which versions would be kept and writes nothing. Only after you confirm does Rizpaq write a new archive to a temporary file, read it back, verify it and then replace the original. Since 3.8.0 the engine checks the whole archive before writing, so a damaged source never produces a "cleaned" copy. If any step fails, the original stays untouched.
 
 ### ⏱ Backups that actually run themselves
 
@@ -47,9 +47,11 @@ New runs are skipped when nothing changed — both on continuous schedules (1–
 
 A backup you never restored is just a wish. Rizpaq offers **seven check modes** — from a fast block scan to a paranoid run that unpacks everything and compares every hash — plus PAR2 verification and a pre-flight that shows what a new backup would change before it writes anything.
 
+**Archive → Check all…** walks the whole archive catalog and verifies every archive one by one in a single window: size, backup age, PAR2 state, the check result and the engine's own explanation for each failure. The whole result can be exported as an HTML report.
+
 A **restore drill** extracts a random file and verifies its SHA-256 against the original: real evidence that the backup is restorable. Results land in the job log and show up in the tree; a damaged archive is reported as an error with the reason spelled out, never a green "OK".
 
-A warning is not a failure. When the engine reports code 1 — a locked file skipped, for example — the archive exists and the job stays successful; the warning is visible in the result dialog, the report and the log. For archive checks, code 1 still means a problem.
+A warning is not a failure. When the engine reports code 1 — a locked file skipped, a folder that could not be read, or a check that finished with warnings — the job stays successful; the warning is visible in the result dialog, the report and the log. An archive check is marked as failed only on a real error (code 2).
 
 ### Nothing fails silently — and success is visible too
 
@@ -64,9 +66,9 @@ A job that never reports is indistinguishable from a job that never ran. Rizpaq 
 
 ### Passwords stay out of your logs
 
-The key is passed as `-key` and masked in every logged command. If an encrypted archive is opened without it, Rizpaq asks — three attempts in a row, with Cancel costing nothing — and then shows the engine's own answer instead of looping forever. The log records only the attempt number and password length, never the password.
+The key is passed to the engine through environment variables (`FRANZKEY`, `FRANZFRANZEN`), never on the command line, and every logged command masks passwords. (The engine has no environment variable for `-key2`, so the new password of a password change stays an argument.) If an encrypted archive is opened without the key, Rizpaq asks — three attempts in a row, with Cancel costing nothing — and then shows the engine's own answer instead of looping forever. The log records only the attempt number and password length, never the password.
 
-A saved key lives beside your settings (Base64 inside `tasks.rzp`), and a password change writes a separate re-encrypted file. A forgotten password cannot be recovered by any means — Rizpaq says so plainly in the dialog. Keep it somewhere separate from the archive.
+Saved keys and tokens live in a single `secrets.dat` vault encrypted with Windows DPAPI, not in `tasks.rzp`. A password change writes a separate re-encrypted file and stores the new key only after it is in place; when a job is run by the Rust runner, it takes and stores keys in the same vault. A forgotten password cannot be recovered by any means — Rizpaq says so plainly in the dialog. Keep it somewhere separate from the archive.
 
 ### Mount an archive instead of unpacking it
 
@@ -102,13 +104,13 @@ Switch instantly from the top bar or **Settings → Profile** — nothing you we
 
 ## The toolkit
 
-**Create** — three-tab dialog, m0–m6 plus zstd levels and presets (`fast`, `m8l`, `good`, `m7`, `xl`) sorted by compression with speed hints, or a visual `-method` constructor with live preview, your choice of hash, include/exclude masks, encryption, multipart volumes or managed backup sets, SFX, VSS for locked files, a verified second copy and a post-create check.
+**Create** — three-tab dialog, m0–m6 plus zstd levels and presets (`fast`, `m8l`, `good`, `m7`, `xl`) sorted by compression with speed hints, or a visual `-method` constructor with live preview, your choice of hash, include/exclude masks, encryption, multipart volumes or managed backup sets, SFX, VSS for locked files, threads (`-tN`) and below-normal or low priority, a verified second copy and a post-create check.
 
 **Explore** — instant reopen from a local cache; version restore by file, folder, date or all versions; **version ranges** and safe GFS retention; side-by-side version comparison; **Ctrl+F** inside an archive and **Ctrl+Shift+F** across **all** archives; a catalog that finds `.zpaq` files in your folders and feeds the search index.
 
-**Protect** — PAR2 sets that detect bit rot and can repair it; seven check modes with warnings kept distinct from failures; scheduled check jobs and scheduled PAR2 checks; a protection dashboard with tiles, charts, run cards, a filterable table and HTML export.
+**Protect** — PAR2 sets that detect bit rot and can repair it; seven check modes with warnings kept distinct from failures; **Check all…** over the whole catalog with an HTML report; scheduled check jobs and scheduled PAR2 checks; a protection dashboard with tiles, charts, run cards, a filterable table and HTML export.
 
-**Automate** — silent scheduled jobs, continuous backup, skip-unchanged, safe repair after an interrupted run, Task Scheduler synchronization, per-job log control, and a Rust runner that keeps scheduled jobs identical to manual ones.
+**Automate** — silent scheduled jobs, continuous backup, skip-unchanged, safe repair after an interrupted run, Task Scheduler synchronization, per-job log control (short, full — a full engine log next to the archive with timestamps, masked secrets and the last 10 MiB — or off), threads and priority, and a Rust runner that keeps scheduled jobs identical to manual ones.
 
 **Stay informed** — the protection dashboard, Telegram notifications and native zpaqfranz email reports, a daily problem digest with a watchdog task, a startup digest, a deduplication report, a 30-day growth chart with disk-fill forecast, and live CPU/memory/disk readings during long operations.
 
@@ -141,11 +143,11 @@ Switch instantly from the top bar or **Settings → Profile** — nothing you we
 
 Rizpaq выводит всю мощь [zpaqfranz](https://github.com/fcorbelli/zpaqfranz) — версии файлов, глобальную дедупликацию, одно из лучших сжатий — в привычный интерфейс Windows. Он также открывает ZIP, 7z и RAR, конвертирует их в ZPAQ, защищает любой архив набором PAR2 и умеет **монтировать `.zpaq` как папку или диск**, не распаковывая ни одного файла.
 
-Ни консоли, ни скриптов, ни установки: три движка — zpaqfranz, 7-Zip и PAR2 — уже внутри.
+Ни консоли, ни скриптов, ни установки: три движка — zpaqfranz 67.1, 7-Zip и PAR2 — уже внутри.
 
-**Текущая версия: 3.4.1** · Windows 10/11 · 12 языков · 6 тем · portable-режим с флешки
+**Текущая версия: 3.8.0** · Windows 10/11 · 12 языков · 8 тем · portable-режим с флешки
 
-**Новое в 3.4.1:** апдейтер включает собственные корневые сертификаты — проверка обновлений больше не падает из-за ошибок SSL-сертификата. В 3.4.0 добавлены уровни zstd (с подписью о степени сжатия и скорости у каждого) и исправлен ключ OneDrive.
+**Новое в 3.8.0:** встроенный движок — **zpaqfranz 67.1**: бэкап больше не помечает файлы нечитаемой папки удалёнными, ретенция проверяет весь архив перед записью, проверка и извлечение показывают живой прогресс с настоящим остатком времени, а `(with warnings)` считается предупреждением, а не провалом. В 3.7.0 появились полный журнал задания, потоки и приоритет; в 3.6.0 — «Архив → Проверить всё…».
 
 ---
 
@@ -169,7 +171,7 @@ Rizpaq делает эту историю видимой: открыл архи�
 
 ### Оставьте нужную историю — не рискуя оригиналом
 
-Ретенция работает по правилу GFS, например `7d4w12my` (по версии за каждый из последних 7 дней, 4 недель, 12 месяцев и за каждый год) или просто `10last`. **«Архив → Ретенция версий»** сначала делает сухой прогон `repack -test`: показывает, какие версии останутся, и ничего не записывает. Только после подтверждения Rizpaq пишет новый архив во временный файл, читает его, проверяет и затем заменяет оригинал. Если что-то пошло не так — исходник остаётся нетронутым.
+Ретенция работает по правилу GFS, например `7d4w12my` (по версии за каждый из последних 7 дней, 4 недель, 12 месяцев и за каждый год) или просто `10last`. **«Архив → Ретенция версий»** сначала делает сухой прогон `repack -test`: показывает, какие версии останутся, и ничего не записывает. Только после подтверждения Rizpaq пишет новый архив во временный файл, читает его, проверяет и затем заменяет оригинал. С 3.8.0 движок проверяет весь архив перед записью, поэтому повреждённый исходник не даёт «очищенной» копии. Если что-то пошло не так — исходник остаётся нетронутым.
 
 ### ⏱ Бэкапы, которые реально запускаются сами
 
@@ -183,9 +185,11 @@ Rizpaq делает эту историю видимой: открыл архи�
 
 Бэкап, который вы ни разу не восстанавливали, — это не бэкап, а желание. Rizpaq предлагает **семь режимов проверки** — от быстрого прохода по блокам до параноидального, который распаковывает всё и сверяет каждый хэш, — плюс проверку PAR2 и предпрогон, показывающий, что изменит новый бэкап, ещё до записи.
 
+**«Архив → Проверить всё…»** проходит по каталогу архивов и проверяет их один за другим в одном окне: размер, давность последней копии, состояние PAR2, результат проверки и объяснение каждого сбоя словами самого движка. Весь результат выгружается в HTML-отчёт.
+
 **Проба восстановления** достаёт случайный файл и сверяет его SHA-256 с оригиналом — прямое доказательство, что бэкап восстанавливается. Результаты пишутся в лог задания и видны в дереве; повреждённый архив — это ошибка с названой причиной, а не зелёное «OK».
 
-Предупреждение — не ошибка. Когда движок возвращает код 1 (например, занятый файл пропущен), архив создан, а задание остаётся успешным; предупреждение видно в диалоге результата, отчёте и логе. Для проверок архива код 1 по-прежнему означает проблему.
+Предупреждение — не ошибка. Когда движок возвращает код 1 — занятый файл пропущен, папку не удалось прочитать или проверка завершилась с предупреждениями, — задание остаётся успешным; предупреждение видно в диалоге результата, отчёте и логе. Проверка архива считается проваленной только при настоящей ошибке (код 2).
 
 ### Ничего не падает молча — и успех тоже видно
 
@@ -200,9 +204,9 @@ Rizpaq делает эту историю видимой: открыл архи�
 
 ### Пароли не попадают в логи
 
-Ключ передаётся как `-key` и маскируется в каждой записанной команде. Если зашифрованный архив открыт без пароля, Rizpaq спрашивает его — три попытки подряд, «Отмена» попытку не тратит — а затем показывает ответ самого движка вместо бесконечного цикла. В лог пишется только номер попытки и длина пароля, никогда сам пароль.
+Ключ передаётся движку через переменные окружения (`FRANZKEY`, `FRANZFRANZEN`), а не в командной строке, и в каждой записанной команде пароли маскируются. (Для `-key2` переменной окружения у движка нет, поэтому новый пароль при смене пароля остаётся аргументом.) Если зашифрованный архив открыт без ключа, Rizpaq спрашивает его — три попытки подряд, «Отмена» попытку не тратит — а затем показывает ответ самого движка вместо бесконечного цикла. В лог пишется только номер попытки и длина пароля, никогда сам пароль.
 
-Сохранённый ключ лежит рядом с настройками (Base64 внутри `tasks.rzp`), а смена пароля записывает отдельный перешифрованный файл. Забытый пароль восстановить никак нельзя — диалог прямо об этом говорит. Храните его отдельно от архива.
+Сохранённые ключи и токены лежат в одном хранилище `secrets.dat`, зашифрованном через Windows DPAPI, а не в `tasks.rzp`. Смена пароля записывает отдельный перешифрованный файл и сохраняет новый ключ только после того, как он встал на место; когда задание запускает Rust-раннер, он берёт и кладёт ключи в то же хранилище. Забытый пароль восстановить никак нельзя — диалог прямо об этом говорит. Храните его отдельно от архива.
 
 ### Архив можно смонтировать, а не распаковывать
 
@@ -238,13 +242,13 @@ Rizpaq делает эту историю видимой: открыл архи�
 
 ## Что внутри
 
-**Создание** — диалог на трёх вкладках, m0–m6 и уровни/пресеты zstd (`fast`, `m8l`, `good`, `m7`, `xl`), отсортированные по степени сжатия с подсказками по скорости, или визуальный конструктор `-method` с живым предпросмотром, выбор хэша, маски, шифрование, многотомность или управляемые backup-наборы, SFX, VSS для заблокированных файлов, вторая копия со сверкой и проверка после записи.
+**Создание** — диалог на трёх вкладках, m0–m6 и уровни/пресеты zstd (`fast`, `m8l`, `good`, `m7`, `xl`), отсортированные по степени сжатия с подсказками по скорости, или визуальный конструктор `-method` с живым предпросмотром, выбор хэша, маски, шифрование, многотомность или управляемые backup-наборы, SFX, VSS для заблокированных файлов, потоки (`-tN`) и приоритет ниже обычного или низкий, вторая копия со сверкой и проверка после записи.
 
 **Работа с архивами** — мгновенное повторное открытие через локальный кэш; восстановление файла, папки, на дату или всех версий; диапазоны версий и безопасная ретенция GFS; сравнение версий; **Ctrl+F** внутри архива и **Ctrl+Shift+F** по **всем** архивам; каталог, который находит `.zpaq` в ваших папках и питает индекс поиска.
 
-**Защита** — наборы PAR2 против битых секторов, семь режимов проверки с отделением предупреждений от ошибок, задания проверки по расписанию и дашборд с плитками, графиками, карточками запусков, таблицей с фильтрами и экспортом в HTML.
+**Защита** — наборы PAR2 против битых секторов, семь режимов проверки с отделением предупреждений от ошибок, **«Проверить всё…»** по всему каталогу с HTML-отчётом, задания проверки по расписанию и дашборд с плитками, графиками, карточками запусков, таблицей с фильтрами и экспортом в HTML.
 
-**Автоматизация** — тихие задания по расписанию, непрерывный бэкап, пропуск запуска без изменений, безопасный ремонт после оборванной архивации, синхронизация с Планировщиком, управление логом и Rust-раннер, чтобы задания работали так же, как ручной запуск.
+**Автоматизация** — тихие задания по расписанию, непрерывный бэкап, пропуск запуска без изменений, безопасный ремонт после оборванной архивации, синхронизация с Планировщиком, управление логом задания (кратко, полно — полный журнал движка рядом с архивом с метками времени, маской секретов и последними 10 МиБ — или выкл), потоки и приоритет и Rust-раннер, чтобы задания работали так же, как ручной запуск.
 
 **Информация** — дашборд защиты, уведомления в Telegram и письма от самого zpaqfranz, ежедневный дайджест проблем с задачей-сторожем, дайджест при старте, отчёт о дедупликации, график роста за 30 дней с прогнозом заполнения диска и живые показатели процессора, памяти и диска.
 
