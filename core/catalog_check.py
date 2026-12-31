@@ -24,6 +24,26 @@ PAR2_NONE = "none"
 TAIL_LIMIT = 400
 
 
+def is_warning(rc, text) -> bool:
+    """Код 1 и последняя строка «(with warnings)» — предупреждение.
+
+    С zpaqfranz 66.6 у проверок три вердикта: 0 — «(all OK)», 1 —
+    «(with warnings)», 2 — «(with errors)». Предупреждение (например,
+    старый архив без хешей) — не поломка архива.
+    """
+    try:
+        if int(rc) != 1:
+            return False
+    except (TypeError, ValueError):
+        return False
+    lines = [
+        line.strip().lower()
+        for line in str(text or "").splitlines()
+        if line.strip()
+    ]
+    return bool(lines) and "(with warnings)" in lines[-1]
+
+
 def _matches(path: str) -> list:
     source = str(path or "")
     if glob.has_magic(source):

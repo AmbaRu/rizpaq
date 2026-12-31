@@ -617,6 +617,7 @@
     "test.fail": "Archivo {name}: la prueba falló.",
     "test.ok": "Archivo {name}: no se encontraron errores.",
     "test.title": "Prueba de archivo",
+    "test.warn": "Archivo {name}: la comprobación terminó con advertencias.",
     "tree.drive": "Unidad {letter}:",
     "tree.header": "Navegación",
     "work.dialog_title": "Editar trabajo",

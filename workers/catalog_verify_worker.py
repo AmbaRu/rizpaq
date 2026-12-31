@@ -7,6 +7,7 @@ from core.catalog_check import (
     STATE_MISSING,
     STATE_OK,
     STATE_PENDING,
+    is_warning,
     summarize,
     tail,
     verify_cmd,
@@ -88,8 +89,16 @@ class CatalogVerifyWorker(QThread):
                 continue
             rc, text = self._execute(row["path"])
             row["rc"] = int(rc)
-            row["state"] = STATE_OK if rc == 0 else STATE_FAIL
-            row["note"] = "" if rc == 0 else tail(text)
+            # zpaqfranz 66.6+: rc=1 и «(with warnings)» — проверка прошла
+            # с предупреждениями (старый архив без хешей и т. п.),
+            # это не поломка архива.
+            warning = is_warning(rc, text)
+            row["state"] = (
+                STATE_OK if (rc == 0 or warning) else STATE_FAIL
+            )
+            row["note"] = tail(text) if (rc != 0 and text) else ""
+            if warning:
+                row["warning"] = True
             results.append(row)
             self._emit(index, row)
 

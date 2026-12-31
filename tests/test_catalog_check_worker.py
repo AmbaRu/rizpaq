@@ -106,6 +106,24 @@ class TestCatalogVerifyWorker(unittest.TestCase):
         cmd = run.call_args[0][0]
         self.assertEqual(cmd[-2:], ["-key", "s3cret"])
 
+    def test_warning_rc_is_ok_with_note(self):
+        # zpaqfranz 66.6+: rc=1 — проверка прошла с предупреждениями
+        # (например, старый архив без хешей). Это не провал.
+        worker = _ScriptedWorker(self._targets("a.zpaq"))
+        worker.script = [(1, "GOOD: 1 of 1\n0.1s (all OK) (with warnings)")]
+        progress, done = [], []
+        worker.progress.connect(progress.append)
+        worker.done.connect(done.append)
+
+        worker.run()
+
+        row = progress[0]["row"]
+        self.assertEqual(row["state"], STATE_OK)
+        self.assertEqual(row["rc"], 1)
+        self.assertTrue(row["note"])
+        self.assertEqual(done[0]["summary"]["ok"], 1)
+        self.assertEqual(done[0]["summary"]["failed"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

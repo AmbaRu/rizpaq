@@ -617,6 +617,7 @@
     "test.fail": "アーカイブ {name}：テストに失敗しました。",
     "test.ok": "アーカイブ {name}：エラーは見つかりませんでした。",
     "test.title": "アーカイブテスト",
+    "test.warn": "アーカイブ {name}: チェックは警告付きで完了しました。",
     "tree.drive": "ドライブ {letter}：",
     "tree.header": "ナビゲーション",
     "work.dialog_title": "ワークを編集",

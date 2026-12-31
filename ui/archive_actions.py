@@ -167,6 +167,8 @@ from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
 from core.parser import parse_create_stats, parse_info_stat
 from core.copy_ops import copy_archive
 from core.password_store import get_password, set_password
+from core import password_change
+from core.catalog_check import is_warning
 from core.incomplete_archive import (
     incomplete_archive_action,
     incomplete_repair_check_command,
@@ -941,7 +943,10 @@ class ArchiveActionsMixin:
                                                                      
                                                     
         if job_context and not cancelled:
-            status = "ok" if rc == 0 else "error"
+            status = (
+                "ok" if (rc == 0 or (rc == 1 and is_warning(rc, output)))
+                else "error"
+            )
             self._update_job_meta_after_run(
                 job_context, status, rc=rc, output=output)
 
@@ -979,6 +984,13 @@ class ArchiveActionsMixin:
         if rc == 0:
             self.statusBar().showMessage(tr("test.ok", name=name))
             QMessageBox.information(self, tr("test.title"), tr("test.ok", name=name))
+        elif rc == 1 and is_warning(rc, output):
+            tail = output.strip()[-_TEST_TAIL:]
+            self.statusBar().showMessage(tr("test.warn", name=name))
+            QMessageBox.warning(
+                self, tr("test.title"),
+                tr("test.warn", name=name) + "\n\n" + tail,
+            )
         else:
             tail = output.strip()[-_TEST_TAIL:]
             self.statusBar().showMessage(tr("test.fail", name=name))
@@ -1535,7 +1547,7 @@ class ArchiveActionsMixin:
                                                                     
                                                                      
         p = Path(arc)
-        target = str(p.with_name(p.stem + ".new" + (p.suffix or ".zpaq")))
+        target = password_change.target_for(arc)
 
                                                                      
         ans = QMessageBox.question(
@@ -1547,10 +1559,9 @@ class ArchiveActionsMixin:
         if ans != QMessageBox.Yes:
             return
 
-        cmd = [
-            self.zpaq_bin, "password", arc, target,
-            "-key", old_pw, "-key2", new_pw, "-force",
-        ]
+        cmd = password_change.build_command(
+            self.zpaq_bin, arc, target, old_pw, new_pw
+        )
 
         self.log_command(cmd)
 

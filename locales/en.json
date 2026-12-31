@@ -597,6 +597,7 @@
     "test.fail": "Archive {name}: test failed.",
     "test.ok": "Archive {name}: no errors found.",
     "test.title": "Test archive",
+    "test.warn": "Archive {name}: check finished with warnings.",
     "tree.drive": "Drive {letter}:",
     "tree.header": "Navigation",
     "work.dialog_title": "Edit work",

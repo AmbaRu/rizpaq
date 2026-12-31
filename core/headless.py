@@ -94,6 +94,8 @@ from pathlib import Path
                                                                       
               
 from core.password_store import get_password, set_password
+from core import password_change
+from core.catalog_check import is_warning
 from core.copy_ops import copy_archive
 from core import retention
 from core import vss as vss_ops
@@ -1559,14 +1561,10 @@ def _headless_task(rest: list) -> int:
                 ok = False
                 cmd = None
             else:
-                p = Path(dest)
-                password_target = str(
-                    p.with_name(p.stem + ".new" + (p.suffix or ".zpaq"))
+                password_target = password_change.target_for(dest)
+                cmd = password_change.build_command(
+                    zpaq, dest, password_target, old_pw, new_pw
                 )
-                cmd = [
-                    zpaq, "password", dest, password_target,
-                    "-key", old_pw, "-key2", new_pw, "-force",
-                ]
         elif action == ACTION_CHECKPASSWORD:
                                                                    
                                                  
@@ -1646,9 +1644,15 @@ def _headless_task(rest: list) -> int:
                 from core import mail_report as _mail_mod
 
                 rc_eff = _mail_mod.effective_rc(rc, log, mail_on)
-                ok = (rc_eff == 0 or (
-                    rc_eff == 1 and action == ACTION_BACKUP
-                )) and not looks_like_busy_error(log or "")
+                ok = (
+                    rc_eff == 0
+                    or (rc_eff == 1 and action == ACTION_BACKUP)
+                    or (
+                        rc_eff == 1
+                        and action == ACTION_TEST
+                        and is_warning(rc, log or "")
+                    )
+                ) and not looks_like_busy_error(log or "")
                                                                               
     finally:
         if tmp_dir:

@@ -617,6 +617,7 @@
     "test.fail": "Archive {name} : le test a échoué.",
     "test.ok": "Archive {name} : aucune erreur trouvée.",
     "test.title": "Test de l'archive",
+    "test.warn": "Archive {name} : vérification terminée avec des avertissements.",
     "tree.drive": "Lecteur {letter} :",
     "tree.header": "Navigation",
     "work.dialog_title": "Modifier le travail",

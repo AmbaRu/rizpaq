@@ -617,6 +617,7 @@
     "test.fail": "Archiwum {name}: test nie powiódł się.",
     "test.ok": "Archiwum {name}: nie znaleziono błędów.",
     "test.title": "Test archiwum",
+    "test.warn": "Archiwum {name}: sprawdzanie zakończone z ostrzeżeniami.",
     "tree.drive": "Dysk {letter}:",
     "tree.header": "Nawigacja",
     "work.dialog_title": "Edytuj pracę",

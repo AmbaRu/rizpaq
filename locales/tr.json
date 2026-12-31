@@ -597,6 +597,7 @@
     "test.fail": "Arşiv {name}: test başarısız oldu.",
     "test.ok": "Arşiv {name}: hata bulunamadı.",
     "test.title": "Test arşivi",
+    "test.warn": "{name} arşivi: denetim uyarılarla tamamlandı.",
     "tree.drive": "{letter}'yu sürün:",
     "tree.header": "Navigasyon",
     "work.dialog_title": "İşi düzenle",

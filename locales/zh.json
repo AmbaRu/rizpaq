@@ -617,6 +617,7 @@
     "test.fail": "档案 {name}：测试失败。",
     "test.ok": "档案 {name}：未发现错误。",
     "test.title": "档案测试",
+    "test.warn": "归档 {name}：检查完成，但有警告。",
     "tree.drive": "驱动器 {letter}：",
     "tree.header": "导航",
     "work.dialog_title": "编辑工作",

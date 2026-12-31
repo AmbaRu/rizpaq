@@ -617,6 +617,7 @@
     "test.fail": "Archiv {name}: Test fehlgeschlagen.",
     "test.ok": "Archiv {name}: keine Fehler gefunden.",
     "test.title": "Archivtest",
+    "test.warn": "Archiv {name}: Prüfung mit Warnungen abgeschlossen.",
     "tree.drive": "Laufwerk {letter}:",
     "tree.header": "Navigation",
     "work.dialog_title": "Arbeit bearbeiten",

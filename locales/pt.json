@@ -597,6 +597,7 @@
     "test.fail": "Arquivo {name}: teste falhou.",
     "test.ok": "Arquivo {name}: nenhum erro encontrado.",
     "test.title": "Arquivo de teste",
+    "test.warn": "Arquivo {name}: verificação concluída com avisos.",
     "tree.drive": "Unidade {letter}:",
     "tree.header": "Navegação",
     "work.dialog_title": "Editar trabalho",

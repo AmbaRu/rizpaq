@@ -597,6 +597,7 @@
     "test.fail": "아카이브 {name}: 테스트가 실패했습니다.",
     "test.ok": "아카이브 {name}: 오류가 발견되지 않았습니다.",
     "test.title": "테스트 아카이브",
+    "test.warn": "아카이브 {name}: 경고와 함께 검사가 완료되었습니다.",
     "tree.drive": "{letter} 드라이브:",
     "tree.header": "네비게이션",
     "work.dialog_title": "작업 편집",
