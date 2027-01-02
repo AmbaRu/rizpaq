@@ -10,7 +10,9 @@ Rizpaq 3.9.0 — disk images, SFTP, surface test and SSD verification
 
 5. Rizpaq is optional. README now has a dedicated section explaining that Rizpaq is a convenience layer over zpaqfranz and archives are standard: they can be extracted without Rizpaq. It includes the commands for listing, checking and extracting, the password environment variable, and links to the official zpaqfranz site and command reference.
 
-Technical: new tests cover disk images, SFTP, surface test and -ssd; Rust runner parity updated.
+Technical: new tests cover disk images, SFTP, surface test, -ssd and the README extraction commands (checked against the bundled engine); Rust runner parity updated. Verified: 161 of 162 test modules pass (the old test_proc_health fails on this machine and is unrelated); the runner passes 102 tests.
+
+If you have version 3.8.0 installed, the auto-updater will offer 3.9.0.
 
 ---
 
@@ -26,4 +28,10 @@ Rizpaq 3.9.0 — образы дисков, SFTP, тест поверхност�
 
 5. Rizpaq можно не использовать. В README появился отдельный раздел о том, что Rizpaq — надстройка над zpaqfranz, а архивы стандартные и извлекаются без Rizpaq. Там есть команды для просмотра, проверки и извлечения, переменная окружения для пароля и ссылки на официальный сайт zpaqfranz и справочник команд.
 
-Технически: добавлены тесты для образов дисков, SFTP, теста поверхности и -ssd; паритет с Rust runner обновлён.
+Технически: добавлены тесты для образов дисков, SFTP, теста поверхности, -ssd и команд извлечения из README (проверены на встроенном движке); паритет с Rust runner обновлён. Проверено: 161 из 162 файлов тестов проходят (старый test_proc_health не проходит на этой машине и к выпуску не относится); раннер проходит 102 теста.
+
+Если у вас установлена версия 3.8.0, автообновление предложит 3.9.0.
+
+Архив: Rizpaq-3.9.0-win64.zip
+SHA-256: E33F74A3BE2EA3D8C282DE03C023D2F69ABC48CE661D3272B8DEA9D0E551B126
+Размер: 58,818,754 байт

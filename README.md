@@ -7,9 +7,9 @@ Rizpaq puts the full power of [zpaqfranz](https://github.com/fcorbelli/zpaqfranz
 No console. No scripts. No setup: three engines — zpaqfranz 67.1, 7-Zip and PAR2 — are already inside.
 
 
-**Current release: 3.8.0** · Windows 10/11 · 12 languages · 8 themes · runs portable from a USB stick
+**Current release: 3.9.0** · Windows 10/11 · 12 languages · 8 themes · runs portable from a USB stick
 
-**New in 3.8.0:** the built-in engine is **zpaqfranz 67.1** — a backup no longer marks files of an unreadable folder as deleted, retention checks the whole archive before writing, checks and extraction show live progress with a real time left, and `(with warnings)` results are warnings instead of failures. Version 3.7.0 added full job logs, threads and priority; 3.6.0 added **Archive → Check all…**.
+**New in 3.9.0:** **Disk images** (Archive → Disk images…) — a versioned image of a partition, a bootable whole-PC backup and export/restore to VHDX/VHD/VMDK/RAW; **SFTP upload and verify**; a **disk/USB surface test**; and multi-threaded verification (`-ssd`) for SSD/NVMe. Version 3.8.0 brought zpaqfranz 67.1 with safer backups, safer retention and live progress.
 
 ### Rizpaq is optional — the archives are standard
 
@@ -170,9 +170,9 @@ Rizpaq выводит всю мощь [zpaqfranz](https://github.com/fcorbelli/z
 
 Ни консоли, ни скриптов, ни установки: три движка — zpaqfranz 67.1, 7-Zip и PAR2 — уже внутри.
 
-**Текущая версия: 3.8.0** · Windows 10/11 · 12 языков · 8 тем · portable-режим с флешки
+**Текущая версия: 3.9.0** · Windows 10/11 · 12 языков · 8 тем · portable-режим с флешки
 
-**Новое в 3.8.0:** встроенный движок — **zpaqfranz 67.1**: бэкап больше не помечает файлы нечитаемой папки удалёнными, ретенция проверяет весь архив перед записью, проверка и извлечение показывают живой прогресс с настоящим остатком времени, а `(with warnings)` считается предупреждением, а не провалом. В 3.7.0 появились полный журнал задания, потоки и приоритет; в 3.6.0 — «Архив → Проверить всё…».
+**Новое в 3.9.0:** **образы дисков** («Архив → Образы дисков…») — версионный образ раздела, загрузочный бэкап всего ПК и экспорт/восстановление в VHDX/VHD/VMDK/RAW; **загрузка на SFTP с проверкой**; **тест поверхности диска/флешки**; и многопоточная проверка (`-ssd`) для SSD/NVMe. В 3.8.0 появился zpaqfranz 67.1 с более безопасными бэкапами, чисткой и живым прогрессом.
 
 ### Rizpaq можно не использовать — архивы стандартные
 

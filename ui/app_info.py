@@ -3,11 +3,11 @@
 
 
 APP_NAME = "Rizpaq"
-APP_VERSION = "3.8.0"
+APP_VERSION = "3.9.0"
                                                                       
                                                                          
                                                           
-APP_VERSION_DATE = "31.12.2026"
+APP_VERSION_DATE = "02.01.2027"
 APP_VERSION_FULL = f"{APP_VERSION} ({APP_VERSION_DATE})"
 APP_DESCRIPTION = "GUI for zpaqfranz archiver"
 APP_AUTHOR = "Rizpaq Team"
