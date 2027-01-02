@@ -61,6 +61,7 @@ from ui.navigation import NavigationMixin
 from ui.progress_bridge import ProgressBridgeMixin
 from ui.qt_compat import WIDGET_SHORTCUT, multipart_pattern
 from ui.table_events import TableEventsMixin
+from ui.tool_actions import ToolActionsMixin
 from ui.table_fill import TableFillMixin
 from ui.tree_events import TreeEventsMixin
 from ui.update_actions import UpdateActionsMixin
@@ -94,6 +95,7 @@ class MainWindow(
     WindowLayoutMixin,
     MenuActionsMixin,
     MountActionsMixin,
+    ToolActionsMixin,
     UpdateActionsMixin,
 ):
     def __init__(self):

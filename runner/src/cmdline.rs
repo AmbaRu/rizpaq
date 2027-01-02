@@ -294,6 +294,14 @@ pub fn job_extra_flags(settings: &Value) -> Vec<String> {
     flags
 }
 
+fn test_extra_flags(settings: &Value, mode: &str) -> Vec<String> {
+    let mut flags = job_extra_flags(settings);
+    if matches!(mode, "verify" | "verify_fs") && truthy(settings, "verify_ssd") {
+        flags.push("-ssd".to_string());
+    }
+    flags
+}
+
 pub(crate) fn insert_before_key(mut cmd: Vec<String>, flags: Vec<String>) -> Vec<String> {
     if flags.is_empty() {
         return cmd;
@@ -439,6 +447,9 @@ pub fn build_test_cmd(
         if mode == "checksum" || mode == "verify" || mode == "paranoid" {
             cmd.push("-verify".to_string());
         }
+        if let Some(s) = settings {
+            cmd = insert_before_key(cmd, test_extra_flags(s, &mode));
+        }
     } else if mode == "verify_fs" {
         cmd.push("v".to_string());
         cmd.push(if backup { archive_alias(dest) } else { dest.to_string() });
@@ -471,7 +482,7 @@ pub fn build_test_cmd(
         }
     }
     if let Some(s) = settings {
-        cmd = insert_before_key(cmd, job_extra_flags(s));
+        cmd = insert_before_key(cmd, test_extra_flags(s, &mode));
     }
     if let Some(pw) = password {
         if !pw.is_empty() {
@@ -480,4 +491,27 @@ pub fn build_test_cmd(
         }
     }
     cmd
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn verify_ssd_flag_is_only_added_for_verify_modes() {
+        let settings = json!({"verify_ssd": true});
+        let verify = build_test_cmd(
+            "zpaq", "D:/a.zpaq", None, Some("verify"), None, &[], Some(&settings),
+        );
+        assert!(verify.contains(&"-ssd".to_string()));
+        let verify_fs = build_test_cmd(
+            "zpaq", "D:/a.zpaq", None, Some("verify_fs"), None, &[], Some(&settings),
+        );
+        assert!(verify_fs.contains(&"-ssd".to_string()));
+        let full = build_test_cmd(
+            "zpaq", "D:/a.zpaq", None, Some("full"), None, &[], Some(&settings),
+        );
+        assert!(!full.contains(&"-ssd".to_string()));
+    }
 }

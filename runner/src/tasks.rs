@@ -38,6 +38,7 @@ pub const JOB_FIELDS: &[&str] = &[
     "task_log_mode",
     "threads",
     "priority",
+    "verify_ssd",
     "par2_enabled",
     "par2_options",
     "new_password",
@@ -384,6 +385,10 @@ fn normalize_job(j: &Value) -> Option<Value> {
         "priority".into(),
         json!(normalize_priority(obj.get("priority"))),
     );
+    out.insert(
+        "verify_ssd".into(),
+        json!(py_truthy(obj.get("verify_ssd"))),
+    );
     for key in JOB_FIELDS {
         if matches!(
             *key,
@@ -391,6 +396,7 @@ fn normalize_job(j: &Value) -> Option<Value> {
                 | "task_log_mode"
                 | "threads"
                 | "priority"
+                | "verify_ssd"
                 | "action"
                 | "test_mode"
                 | "new_password"
@@ -639,6 +645,10 @@ pub fn job_to_runnable_settings(work: &Value, job: &Value) -> Value {
     s.insert(
         "priority".into(),
         json!(normalize_priority(job.get("priority"))),
+    );
+    s.insert(
+        "verify_ssd".into(),
+        json!(py_truthy(job.get("verify_ssd"))),
     );
     Value::Object(s)
 }

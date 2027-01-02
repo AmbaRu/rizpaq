@@ -223,7 +223,7 @@ from core import index_refresh
                                                                  
                                       
 from core.headless import _build_log_header, _write_task_log, sync_log_is_fatal
-from core.job_options import append_before_key, job_extra_flags
+from core.job_options import append_before_key, job_extra_flags, test_extra_flags
 from core.proc_priority import normalize_priority
 from core.verbose_log import write_archive_log
 
@@ -847,7 +847,7 @@ class ArchiveActionsMixin:
             cmd += ["-verify", "-paranoid"]
             if tmp:
                 cmd += ["-to", tmp]
-        cmd = append_before_key(cmd, job_extra_flags(settings or {}))
+        cmd = append_before_key(cmd, test_extra_flags(settings or {}, mode))
         if pw:
             cmd += ["-key", pw]
 

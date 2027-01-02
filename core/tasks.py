@@ -300,6 +300,7 @@ PERSISTED_JOB_FIELDS = (
     "task_log_mode",
     "threads",
     "priority",
+    "verify_ssd",
     "par2_enabled",
     "par2_options",
 )
@@ -768,6 +769,7 @@ def _normalise_job(j: dict) -> Optional[dict]:
         "task_log_mode": j.get("task_log_mode") if j.get("task_log_mode") in LOG_MODES else LOG_MODE_SHORT,
         "threads": _norm_threads(j.get("threads")),
         "priority": _norm_priority(j.get("priority")),
+        "verify_ssd": bool(j.get("verify_ssd")),
                                                                       
                                                                      
         "action": _norm_action(j.get("action")),
@@ -778,7 +780,7 @@ def _normalise_job(j: dict) -> Optional[dict]:
     }
     for key in PERSISTED_JOB_FIELDS:
         if key in ("schedule", "task_log_mode", "threads", "priority",
-                   "action", "test_mode"):
+                   "verify_ssd", "action", "test_mode"):
             continue
         job[key] = j.get(key)
     return job
@@ -1079,10 +1081,11 @@ def add_job(container: dict, work_id: str, settings: dict) -> Optional[dict]:
         "test_mode": _norm_test_mode(settings.get("test_mode")),
         "threads": _norm_threads(settings.get("threads")),
         "priority": _norm_priority(settings.get("priority")),
+        "verify_ssd": bool(settings.get("verify_ssd")),
     }
     for key in PERSISTED_JOB_FIELDS:
         if key in ("schedule", "task_log_mode", "threads", "priority",
-                   "action", "test_mode"):
+                   "verify_ssd", "action", "test_mode"):
             continue
                                                              
         if key in _RUNTIME_ONLY_KEYS:
@@ -1131,6 +1134,9 @@ def update_job(container: dict, job_id: str, **fields) -> Optional[dict]:
             continue
         if key == "priority":
             job["priority"] = _norm_priority(value)
+            continue
+        if key == "verify_ssd":
+            job["verify_ssd"] = bool(value)
             continue
         if key in PERSISTED_JOB_FIELDS:
             job[key] = value
@@ -1257,6 +1263,7 @@ def job_to_runnable_settings(work: dict, job: dict) -> dict:
 
     settings["schedule"] = job.get("schedule")
     settings["task_log_mode"] = job.get("task_log_mode") or LOG_MODE_SHORT
+    settings["verify_ssd"] = bool(job.get("verify_ssd"))
     return settings
 
 

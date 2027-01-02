@@ -52,6 +52,23 @@ def verbose_flag(settings: dict) -> str:
     return "-verbose" if mode == "full" else ""
 
 
+def verify_ssd_flag(settings: dict) -> str:
+    """`-ssd` для многопоточной проверки на SSD/NVMe."""
+    if not settings:
+        return ""
+    return "-ssd" if bool(settings.get("verify_ssd")) else ""
+
+
+def test_extra_flags(settings: dict, mode: str) -> list:
+    """Флаги проверки: общие опции задачи плюс `-ssd` для verify/verify_fs."""
+    flags = list(job_extra_flags(settings or {}))
+    if str(mode or "").strip().lower() in ("verify", "verify_fs"):
+        flag = verify_ssd_flag(settings or {})
+        if flag:
+            flags.append(flag)
+    return flags
+
+
 def job_extra_flags(settings: dict) -> list:
     """Флаги потоков и подробного вывода в стабильном порядке."""
     flags = []

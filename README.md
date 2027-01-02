@@ -108,7 +108,9 @@ Switch instantly from the top bar or **Settings → Profile** — nothing you we
 
 **Explore** — instant reopen from a local cache; version restore by file, folder, date or all versions; **version ranges** and safe GFS retention; side-by-side version comparison; **Ctrl+F** inside an archive and **Ctrl+Shift+F** across **all** archives; a catalog that finds `.zpaq` files in your folders and feeds the search index.
 
-**Protect** — PAR2 sets that detect bit rot and can repair it; seven check modes with warnings kept distinct from failures; **Check all…** over the whole catalog with an HTML report; scheduled check jobs and scheduled PAR2 checks; a protection dashboard with tiles, charts, run cards, a filterable table and HTML export.
+**Protect** — PAR2 sets that detect bit rot and can repair it; seven check modes with warnings kept distinct from failures; optional `-ssd` multi-threaded verification for SSDs/NVMe; **Check all…** over the whole catalog with an HTML report; scheduled check jobs and scheduled PAR2 checks; a protection dashboard with tiles, charts, run cards, a filterable table and HTML export.
+
+**Disks and network** — versioned partition images and bootable whole-PC backups (`-image`, `ac`), export/restore to VHDX/VHD/VMDK/RAW (`image`, `xc`); upload archives to SFTP with optional verification; read-only disk/USB surface test (`f -test`).
 
 **Automate** — silent scheduled jobs, continuous backup, skip-unchanged, safe repair after an interrupted run, Task Scheduler synchronization, per-job log control (short, full — a full engine log next to the archive with timestamps, masked secrets and the last 10 MiB — or off), threads and priority, and a Rust runner that keeps scheduled jobs identical to manual ones.
 

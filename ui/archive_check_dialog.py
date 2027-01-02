@@ -59,6 +59,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -178,6 +179,10 @@ class ArchiveCheckDialog(QDialog):
         self._log_combo.addItem(tr("check.log_none"), "none")
         form.addRow(tr("check.log_mode"), self._log_combo)
 
+        self._verify_ssd_check = QCheckBox(tr("check.verify_ssd"))
+        self._verify_ssd_check.setToolTip(tr("tip.verify_ssd"))
+        form.addRow("", self._verify_ssd_check)
+
         options = QHBoxLayout()
         self._threads_spin = QSpinBox()
         self._threads_spin.setRange(0, 256)
@@ -252,6 +257,8 @@ class ArchiveCheckDialog(QDialog):
                 self._priority_combo.setCurrentIndex(i)
                 break
 
+        self._verify_ssd_check.setChecked(bool(s.get("verify_ssd")))
+
         self._schedule = s.get("schedule")
 
     def _collect_settings(self) -> dict:
@@ -288,6 +295,7 @@ class ArchiveCheckDialog(QDialog):
                 else "auto"
             ),
             "priority": self._priority_combo.currentData() or "normal",
+            "verify_ssd": bool(self._verify_ssd_check.isChecked()),
         }
         if self._schedule:
             s["schedule"] = self._schedule

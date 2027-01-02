@@ -190,7 +190,8 @@
             "par2_enabled": true,
             "par2_options": {
               "redundancy": "10"
-            }
+            },
+            "verify_ssd": false
           },
           {
             "id": "job-test",
@@ -234,7 +235,8 @@
             "chunk": null,
             "copy": null,
             "par2_enabled": null,
-            "par2_options": null
+            "par2_options": null,
+            "verify_ssd": false
           },
           {
             "id": "job-weird",
@@ -278,7 +280,8 @@
             "chunk": null,
             "copy": null,
             "par2_enabled": null,
-            "par2_options": null
+            "par2_options": null,
+            "verify_ssd": false
           }
         ]
       }
@@ -345,6 +348,7 @@
     "par2_options": {
       "redundancy": "10"
     },
-    "new_password": null
+    "new_password": null,
+    "verify_ssd": false
   }
 }

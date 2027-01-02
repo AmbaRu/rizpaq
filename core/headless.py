@@ -547,8 +547,8 @@ def _build_test_cmd(zpaq_bin, dest, password, test_mode, tmp_dir=None,
                                              
         if mode in ("checksum", "verify", "paranoid"):
             cmd.append("-verify")
-        from core.job_options import append_before_key, job_extra_flags
-        cmd = append_before_key(cmd, job_extra_flags(settings or {}))
+        from core.job_options import append_before_key, test_extra_flags
+        cmd = append_before_key(cmd, test_extra_flags(settings or {}, mode))
         if password:
             cmd += ["-key", password]
         return cmd
@@ -579,8 +579,8 @@ def _build_test_cmd(zpaq_bin, dest, password, test_mode, tmp_dir=None,
                 cmd += ["-to", str(tmp_dir)]
                                                                   
                                                    
-    from core.job_options import append_before_key, job_extra_flags
-    cmd = append_before_key(cmd, job_extra_flags(settings or {}))
+    from core.job_options import append_before_key, test_extra_flags
+    cmd = append_before_key(cmd, test_extra_flags(settings or {}, mode))
     if password:
         cmd += ["-key", password]
     return cmd

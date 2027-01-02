@@ -174,6 +174,18 @@ DYNAMIC_KEYS = {
     "mount.profile.ntfs",
     "mount.profile.plain",
     "mount.winfsp_missing",
+} | {
+    "menu.disk_image.create",
+    "menu.disk_image.whole",
+    "menu.disk_image.export",
+    "menu.disk_image.export_whole",
+    "diskimg.archive_browse_title",
+    "diskimg.target_browse_title",
+    "diskimg.note_create",
+    "diskimg.note_whole",
+    "diskimg.note_export",
+    "sftp.local_browse_title",
+    "sftp.ssh_browse_title",
 }
 
                                                                    

@@ -149,6 +149,28 @@ class MenuActionsMixin:
                     lambda _c=False, h=handler: h(None)
                 )
 
+        m_tools = m_arc.addMenu(tr("menu.disk_image"))
+        for key, handler_name in (
+            ("menu.disk_image.create", "_on_create_disk_image"),
+            ("menu.disk_image.whole", "_on_create_whole_pc"),
+            ("menu.disk_image.export", "_on_export_disk_image"),
+            ("menu.disk_image.export_whole", "_on_export_whole_pc"),
+        ):
+            act = m_tools.addAction(tr(key))
+            handler = getattr(self, handler_name, None)
+            if callable(handler):
+                act.triggered.connect(lambda _c=False, h=handler: h())
+
+        act_sftp = m_arc.addAction(tr("menu.sftp_upload"))
+        _sftp = getattr(self, "_on_sftp_upload", None)
+        if callable(_sftp):
+            act_sftp.triggered.connect(lambda _c=False: _sftp())
+
+        act_surface = m_arc.addAction(tr("menu.surface_test"))
+        _surface = getattr(self, "_on_surface_test", None)
+        if callable(_surface):
+            act_surface.triggered.connect(lambda _c=False: _surface())
+
         m_arc.addSeparator()
 
         self._versions_menu = m_arc.addMenu(tr("menu.view.versions"))
