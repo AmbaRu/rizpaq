@@ -11,6 +11,29 @@ No console. No scripts. No setup: three engines — zpaqfranz 67.1, 7-Zip and PA
 
 **New in 3.8.0:** the built-in engine is **zpaqfranz 67.1** — a backup no longer marks files of an unreadable folder as deleted, retention checks the whole archive before writing, checks and extraction show live progress with a real time left, and `(with warnings)` results are warnings instead of failures. Version 3.7.0 added full job logs, threads and priority; 3.6.0 added **Archive → Check all…**.
 
+### Rizpaq is optional — the archives are standard
+
+Rizpaq is a convenience shell over [zpaqfranz](https://github.com/fcorbelli/zpaqfranz), not a new archive format. Every `.zpaq` it creates is an ordinary zpaqfranz archive: you can list it, test it and extract it with zpaqfranz alone, **without Rizpaq**. Rizpaq adds convenience and speed — a visual tree, versions, schedules, PAR2, search and notifications — but it is never required to get your files back. Only Rizpaq's service files (`tasks.rzp`, `secrets.dat`, `.rzpr`) are specific to the application; the archive itself is not.
+
+How to extract without Rizpaq:
+
+1. Download zpaqfranz from the official site — <https://www.francocorbelli.it/zpaqfranz/home.html> (source code, builds and documentation: <https://github.com/fcorbelli/zpaqfranz>).
+2. Detailed command reference: <https://github.com/fcorbelli/zpaqfranz/wiki/Command>; built-in help: `zpaqfranz h x`.
+3. Run from a terminal:
+
+   ```
+   zpaqfranz l backup.zpaq
+   zpaqfranz i backup.zpaq
+   zpaqfranz t backup.zpaq
+   zpaqfranz x backup.zpaq -to C:\restore
+   zpaqfranz x backup.zpaq -to C:\restore -until 3
+   zpaqfranz x backup.zpaq -to C:\restore -all
+   ```
+
+   `l` lists files of the latest version, `i` lists versions, `t` checks the archive, `x` extracts; `-until N` chooses one version and `-all` restores all versions. For an encrypted archive set `FRANZKEY` to the password before extracting (or pass `-key <password>`); without Franzen encryption a plain zpaq 7.15 can extract the archive too.
+
+PAR2, password recovery files and the key details are in [doc/restore.md](doc/restore.md). No Rizpaq installation or running copy is needed for any of the commands above.
+
 ---
 
 ## Why it feels different
@@ -150,6 +173,29 @@ Rizpaq выводит всю мощь [zpaqfranz](https://github.com/fcorbelli/z
 **Текущая версия: 3.8.0** · Windows 10/11 · 12 языков · 8 тем · portable-режим с флешки
 
 **Новое в 3.8.0:** встроенный движок — **zpaqfranz 67.1**: бэкап больше не помечает файлы нечитаемой папки удалёнными, ретенция проверяет весь архив перед записью, проверка и извлечение показывают живой прогресс с настоящим остатком времени, а `(with warnings)` считается предупреждением, а не провалом. В 3.7.0 появились полный журнал задания, потоки и приоритет; в 3.6.0 — «Архив → Проверить всё…».
+
+### Rizpaq можно не использовать — архивы стандартные
+
+Rizpaq — это надстройка над [zpaqfranz](https://github.com/fcorbelli/zpaqfranz), а не собственный формат архива. Любой созданный им `.zpaq` — обычный архив zpaqfranz: его можно посмотреть, проверить и извлечь одним zpaqfranz, **без Rizpaq**. Rizpaq нужен для удобства и скорости — дерево файлов, версии, расписание, PAR2, поиск и уведомления — но для восстановления файлов он не обязателен. К Rizpaq относятся только служебные файлы (`tasks.rzp`, `secrets.dat`, `.rzpr`); сам архив от программы не зависит.
+
+Как извлечь файлы без Rizpaq:
+
+1. Скачайте zpaqfranz с официального сайта — <https://www.francocorbelli.it/zpaqfranz/home.html> (исходники, сборки и документация: <https://github.com/fcorbelli/zpaqfranz>).
+2. Подробная инструкция по командам: <https://github.com/fcorbelli/zpaqfranz/wiki/Command>; встроенная справка: `zpaqfranz h x` (или `zpaqfranz h x -ru`).
+3. Выполните в командной строке:
+
+   ```
+   zpaqfranz l backup.zpaq
+   zpaqfranz i backup.zpaq
+   zpaqfranz t backup.zpaq
+   zpaqfranz x backup.zpaq -to C:\restore
+   zpaqfranz x backup.zpaq -to C:\restore -until 3
+   zpaqfranz x backup.zpaq -to C:\restore -all
+   ```
+
+   `l` показывает файлы последней версии, `i` — список версий, `t` проверяет архив, `x` извлекает; `-until N` выбирает версию, `-all` восстанавливает все версии. Для зашифрованного архива задайте пароль в переменной `FRANZKEY` (или передайте `-key <пароль>`). Без Franzen-шифрования архив также открывает обычный zpaq 7.15.
+
+PAR2, файлы восстановления пароля и подробности про ключи — в [doc/restore.md](doc/restore.md). Ни установка, ни запущенная копия Rizpaq для команд выше не нужны.
 
 ---
 

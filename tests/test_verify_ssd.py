@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,6 +11,8 @@ sys.path.insert(0, str(ROOT))
 
 from core.headless import _build_test_cmd
 from core.tasks import JOB_FIELDS, add_job, empty_container, job_to_runnable_settings
+
+ENGINE = ROOT / "zpaqfranz.exe"
 
 
 class TestVerifySsdOption(unittest.TestCase):
@@ -67,6 +71,47 @@ class TestVerifySsdOption(unittest.TestCase):
             self.assertTrue(dlg._collect_settings()["verify_ssd"])
         finally:
             dlg.deleteLater()
+
+
+@unittest.skipUnless(ENGINE.is_file(), "zpaqfranz.exe not found")
+class TestVerifySsdWithEngine(unittest.TestCase):
+    def _run(self, args, cwd):
+        return subprocess.run(
+            [str(ENGINE), *args],
+            cwd=cwd,
+            capture_output=True,
+            timeout=60,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+
+    def test_engine_accepts_ssd_for_verify_and_verify_fs(self):
+        with tempfile.TemporaryDirectory() as td:
+            work = Path(td)
+            (work / "data.txt").write_text("verify ssd smoke test", encoding="utf-8")
+            add = self._run(["a", "test.zpaq", "data.txt", "-eng"], work)
+            self.assertEqual(add.returncode, 0, add.stderr)
+
+            for mode in ("verify", "verify_fs"):
+                with self.subTest(mode=mode):
+                    cmd = _build_test_cmd(
+                        str(ENGINE), "test.zpaq", None, mode,
+                        settings={"verify_ssd": True},
+                    )
+                    self.assertIn("-ssd", cmd)
+                    res = subprocess.run(
+                        cmd,
+                        cwd=work,
+                        capture_output=True,
+                        timeout=60,
+                        creationflags=getattr(
+                            subprocess, "CREATE_NO_WINDOW", 0
+                        ),
+                    )
+                    self.assertEqual(
+                        res.returncode, 0,
+                        res.stdout.decode("utf-8", "replace")
+                        + res.stderr.decode("utf-8", "replace"),
+                    )
 
 
 if __name__ == "__main__":
